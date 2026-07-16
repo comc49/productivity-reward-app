@@ -97,13 +97,23 @@ In the **API**'s `.env` (allows the extension's origin through CORS):
 EXTENSION_ORIGINS=chrome-extension://aapedangcmjncpmgnljcifckemjfeeef
 ```
 
-In the **web app**'s `.env`, then re-run `node scripts/generate-env.js`
-(this is what the token push targets; empty leaves the bridge inert *silently*,
-by design, so a normal browser without the extension stays quiet):
+And in the web app's environment config, add the extension ID — this is what the
+token push targets, and an empty value leaves the bridge inert *silently* by
+design, so a normal browser without the extension stays quiet:
 
+```ts
+// productivity-rewards/src/environments/environment.ts
+extensionId: 'aapedangcmjncpmgnljcifckemjfeeef',
 ```
-EXTENSION_ID=aapedangcmjncpmgnljcifckemjfeeef
-```
+
+> **Locally, edit `environment.ts` by hand.** Do NOT run
+> `node scripts/generate-env.js` on a dev machine: it *overwrites*
+> `environment.ts` wholesale from env vars, and a typical local `.env` doesn't
+> carry the client-side `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`,
+> `FIREBASE_APP_ID`, … set — so it will silently blank your Firebase config and
+> break local sign-in. That script is for the Vercel build (`vercel-build`),
+> where those vars come from the Vercel project settings. In production, set
+> `EXTENSION_ID` there instead.
 
 Then sign in to the web app at `http://localhost:4200` with the API running.
 The token is pushed on sign-in and on every ~1h refresh, and cached in
