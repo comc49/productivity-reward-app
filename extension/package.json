@@ -1,0 +1,24 @@
+{
+  "name": "job-tracker-extension",
+  "description": "Save job postings to the productivity-rewards tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "build:dev": "wxt build --mode development",
+    "zip": "wxt zip",
+    "compile": "tsc --noEmit",
+    "postinstall": "wxt prepare",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "jsdom": "^29.0.2",
+    "typescript": "~5.9.2",
+    "vitest": "^4.1.4",
+    "wxt": "^0.20.27"
+  }
+}
