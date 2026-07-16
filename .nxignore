@@ -1,0 +1,5 @@
+# The Chrome extension is deliberately standalone: it has its own package.json,
+# its own node_modules, is built/released on its own (wxt), and is not part of
+# the Vercel build. Keep it out of the Nx project graph so plugins do not infer
+# targets for it.
+extension

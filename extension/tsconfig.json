@@ -1,0 +1,16 @@
+{
+  // WXT generates .wxt/tsconfig.json (paths, auto-imports, import.meta.env types).
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "types": ["chrome", "vitest/globals"]
+  },
+  "include": [
+    "entrypoints/**/*",
+    "src/**/*",
+    "wxt.config.ts",
+    "vitest.config.ts",
+    ".wxt/**/*"
+  ]
+}
