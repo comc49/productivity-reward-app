@@ -18,6 +18,7 @@ model User {
   dailyTasks    DailyTask[]
   wallet        Wallet?
   subscriptions Subscription[]
+  jobPostings   JobPosting[]
 }
 
 model Task {
@@ -73,6 +74,32 @@ enum UsageRating {
   ACTIVE
   RARELY
   NEVER
+}
+
+enum JobStatus {
+  SAVED
+  APPLIED
+  INTERVIEWING
+  OFFER
+  REJECTED
+}
+
+model JobPosting {
+  id           String    @id @default(uuid())
+  title        String
+  company      String?
+  location     String?
+  url          String
+  description  String?
+  status       JobStatus @default(SAVED)
+  coinReward   Int       @default(50)
+  coinsAwarded Boolean   @default(false)
+  appliedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
 }
 
 model Subscription {

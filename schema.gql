@@ -7,6 +7,15 @@ input CreateDailyTaskInput {
   title: String!
 }
 
+input CreateJobPostingInput {
+  coinReward: Int
+  company: String
+  description: String
+  location: String
+  title: String!
+  url: String!
+}
+
 input CreateRewardInput {
   coinCost: Int!
   description: String
@@ -40,6 +49,28 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type JobPosting {
+  appliedAt: DateTime
+  coinReward: Int!
+  coinsAwarded: Boolean!
+  company: String
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  location: String
+  status: JobStatus!
+  title: String!
+  url: String!
+}
+
+enum JobStatus {
+  APPLIED
+  INTERVIEWING
+  OFFER
+  REJECTED
+  SAVED
+}
+
 type Mutation {
   completeDailyTask(id: ID!): DailyTask!
 
@@ -55,6 +86,9 @@ type Mutation {
   consumeWatchTime(seconds: Int!): Int!
   createDailyTask(input: CreateDailyTaskInput!): DailyTask!
 
+  """Save a new job posting"""
+  createJobPosting(input: CreateJobPostingInput!): JobPosting!
+
   """Create a new reward"""
   createReward(input: CreateRewardInput!): Reward!
   createSubscription(input: CreateSubscriptionInput!): Subscription!
@@ -62,6 +96,9 @@ type Mutation {
   """Create a new task"""
   createTask(input: CreateTaskInput!): Task!
   deleteDailyTask(id: ID!): DailyTask!
+
+  """Delete a job posting"""
+  deleteJobPosting(id: ID!): JobPosting!
   deleteSubscription(id: ID!): Subscription!
 
   """Delete a task"""
@@ -75,6 +112,17 @@ type Mutation {
 
   """Spend coins to redeem a reward"""
   redeemReward(id: ID!): Reward!
+
+  """Reorder tasks. Accepts ids in the new desired order."""
+  reorderTasks(orderedIds: [ID!]!): [Task!]!
+
+  """Edit an existing job posting"""
+  updateJobPosting(input: UpdateJobPostingInput!): JobPosting!
+
+  """
+  Move a job posting to a new status. Reaching APPLIED for the first time awards its coin reward.
+  """
+  updateJobStatus(id: ID!, status: JobStatus!): JobPosting!
   updateSubscription(input: UpdateSubscriptionInput!): Subscription!
 }
 
@@ -90,6 +138,12 @@ type Query {
   """Get the coin balance for the authenticated user"""
   coinBalance: Int!
   dailyTasks: [DailyTask!]!
+
+  """Get a single job posting by ID"""
+  jobPosting(id: ID!): JobPosting!
+
+  """List all job postings for the authenticated user"""
+  jobPostings: [JobPosting!]!
 
   """Get the news reading balance in seconds for the authenticated user"""
   newsBalance: Int!
@@ -146,7 +200,18 @@ type Task {
   description: String
   id: ID!
   isCompleted: Boolean!
+  order: Int!
   title: String!
+}
+
+input UpdateJobPostingInput {
+  coinReward: Int
+  company: String
+  description: String
+  id: ID!
+  location: String
+  title: String
+  url: String
 }
 
 input UpdateSubscriptionInput {

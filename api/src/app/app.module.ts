@@ -11,6 +11,7 @@ import { WatchTimeModule } from '../watch-time/watch-time.module';
 import { NewsTimeModule } from '../news-time/news-time.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { DailyTasksModule } from '../daily-tasks/daily-tasks.module';
+import { JobPostingsModule } from '../job-postings/job-postings.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { DailyTasksModule } from '../daily-tasks/daily-tasks.module';
     NewsTimeModule,
     SubscriptionsModule,
     DailyTasksModule,
+    JobPostingsModule,
   ],
 })
 export class AppModule {}
