@@ -40,6 +40,14 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'jobs',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./jobs/feature/job-list-page.component').then(
+        (m) => m.JobListPageComponent
+      ),
+  },
+  {
     path: 'news',
     canActivate: [authGuard],
     loadComponent: () =>

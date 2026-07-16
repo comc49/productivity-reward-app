@@ -14,6 +14,7 @@ const clientEnv = `export const environment = {
   production: true,
   apiUrl: '${process.env.API_URL || ''}',${firebaseConfig}
   youtubeApiKey: '${process.env.YOUTUBE_API_KEY || ''}',
+  extensionId: '${process.env.EXTENSION_ID || ''}',
 };
 `;
 
