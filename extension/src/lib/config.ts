@@ -39,3 +39,10 @@ export const ALLOWED_WEB_APP_ORIGINS: readonly string[] = requireEnv(
 
 /** Where we send the user to sign in when we have no usable token. */
 export const WEB_APP_URL = ALLOWED_WEB_APP_ORIGINS[0];
+
+/**
+ * The job tracker dashboard. Derived from the web app origin rather than
+ * configured separately — a second env var could drift out of sync with the
+ * origin we already trust, and the route lives in the same app.
+ */
+export const TRACKER_URL = `${WEB_APP_URL.replace(/\/$/, '')}/jobs`;

@@ -99,6 +99,10 @@ model JobPosting {
   userId       String
   user         User      @relation(fields: [userId], references: [id])
 
+  // Guards against saving the same posting twice. URLs are canonicalized
+  // (see normalize-url.ts) before they land here, so tracking params don't
+  // let the same job slip through as a new row.
+  @@unique([userId, url])
   @@index([userId, createdAt])
 }
 

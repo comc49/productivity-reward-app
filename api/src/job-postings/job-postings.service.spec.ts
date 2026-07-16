@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { JobPostingsService } from './job-postings.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -81,9 +81,59 @@ describe('JobPostingsService', () => {
         data: { title: 'Dev', url: 'https://example.com/2', userId: USER_ID },
       });
     });
+
+    it('canonicalizes the url before storing it', async () => {
+      await service.create(
+        { title: 'Dev', url: 'https://example.com/2/?utm_source=x#apply' },
+        USER_ID,
+      );
+      expect(prisma.jobPosting.create).toHaveBeenCalledWith({
+        data: { title: 'Dev', url: 'https://example.com/2', userId: USER_ID },
+      });
+    });
+
+    it('translates the unique-constraint violation into a ConflictException', async () => {
+      prisma.jobPosting.create.mockRejectedValueOnce({ code: 'P2002' });
+      await expect(
+        service.create({ title: 'Dev', url: 'https://example.com/2' }, USER_ID),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('does not swallow unrelated database errors', async () => {
+      prisma.jobPosting.create.mockRejectedValueOnce({ code: 'P1001' });
+      await expect(
+        service.create({ title: 'Dev', url: 'https://example.com/2' }, USER_ID),
+      ).rejects.not.toThrow(ConflictException);
+    });
   });
 
   describe('update', () => {
+    it('canonicalizes an edited url so it cannot sidestep the duplicate guard', async () => {
+      await service.update(
+        { id: 'job-1', url: 'https://example.com/9/?utm_source=x' },
+        USER_ID,
+      );
+      expect(prisma.jobPosting.update).toHaveBeenCalledWith({
+        where: { id: 'job-1' },
+        data: { url: 'https://example.com/9' },
+      });
+    });
+
+    it('leaves the url absent when the edit does not touch it', async () => {
+      await service.update({ id: 'job-1', title: 'Renamed' }, USER_ID);
+      expect(prisma.jobPosting.update).toHaveBeenCalledWith({
+        where: { id: 'job-1' },
+        data: { title: 'Renamed' },
+      });
+    });
+
+    it('translates a unique-constraint violation into a ConflictException', async () => {
+      prisma.jobPosting.update.mockRejectedValueOnce({ code: 'P2002' });
+      await expect(
+        service.update({ id: 'job-1', url: 'https://example.com/taken' }, USER_ID),
+      ).rejects.toThrow(ConflictException);
+    });
+
     it('rejects a posting owned by someone else before writing', async () => {
       prisma.jobPosting.findFirst.mockResolvedValue(null);
       await expect(

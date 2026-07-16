@@ -87,11 +87,39 @@ Step 3 against the committed public key reproduces
 3. Select `extension/.output/chrome-mv3-dev`
 4. Confirm the ID shown matches `aapedangcmjncpmgnljcifckemjfeeef`
 
-The API must allow the extension's origin. Set in the API's `.env`:
+Then wire up **both** sides. The extension has no login of its own — the signed-in
+web app pushes it a Firebase ID token — so it stays permanently "Not connected"
+until both of these are set.
+
+In the **API**'s `.env` (allows the extension's origin through CORS):
 
 ```
 EXTENSION_ORIGINS=chrome-extension://aapedangcmjncpmgnljcifckemjfeeef
 ```
+
+In the **web app**'s `.env`, then re-run `node scripts/generate-env.js`
+(this is what the token push targets; empty leaves the bridge inert *silently*,
+by design, so a normal browser without the extension stays quiet):
+
+```
+EXTENSION_ID=aapedangcmjncpmgnljcifckemjfeeef
+```
+
+Then sign in to the web app at `http://localhost:4200` with the API running.
+The token is pushed on sign-in and on every ~1h refresh, and cached in
+`chrome.storage.session` — so it clears when Chrome closes, and you may need to
+open the web app again after a browser restart.
+
+## Publishing
+
+Load-unpacked is enough for personal use. For the Chrome Web Store you need a
+developer account and a review, and `pnpm build` produces `.output/chrome-mv3`
+to zip and upload.
+
+> **The Web Store may assign its own extension ID on first upload**, rather than
+> honouring the manifest `key`. If the published ID differs from the one above,
+> the token bridge breaks until `EXTENSION_ID` (web app) and `EXTENSION_ORIGINS`
+> (API) are updated to the published ID. Check the ID after the first upload.
 
 ## Permissions
 
@@ -118,3 +146,15 @@ src/lib/
   api.ts             GraphQL client
   config.ts          build-time config
 ```
+
+## Duplicate saves
+
+Saving a job you already saved is rejected by the API and shown as a neutral
+"Already saved" state with a link to the tracker — not an error.
+
+The guard is a `@@unique([userId, url])` index, and the API canonicalizes URLs
+before storing them (strips `utm_*`, `fbclid`, LinkedIn's `refId`/`trackingId`,
+the fragment; sorts the query; drops a trailing slash). Without that, the guard
+would be close to useless in practice: job boards append per-visit tracking
+params to nearly every link, so the same posting would otherwise save again
+under a "different" URL each time.

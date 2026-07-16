@@ -1,8 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobPostingInput } from './dto/create-job-posting.input';
 import { UpdateJobPostingInput } from './dto/update-job-posting.input';
+import { normalizeJobUrl } from './normalize-url';
 import type { JobPosting, JobStatus } from '@prisma/client';
+
+/** Prisma's unique-constraint violation. */
+const UNIQUE_VIOLATION = 'P2002';
+
+const isUniqueViolation = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  (error as { code?: string }).code === UNIQUE_VIOLATION;
 
 @Injectable()
 export class JobPostingsService {
@@ -21,14 +30,40 @@ export class JobPostingsService {
     return posting;
   }
 
-  create(input: CreateJobPostingInput, userId: string): Promise<JobPosting> {
-    return this.prisma.jobPosting.create({ data: { ...input, userId } });
+  /**
+   * Saves a posting, rejecting one this user has already saved.
+   *
+   * The guard is the @@unique([userId, url]) index rather than a read-then-write
+   * check, so two rapid saves of the same page can't both slip through. URLs are
+   * canonicalized first — otherwise a stray ?utm_source would read as a new job.
+   */
+  async create(input: CreateJobPostingInput, userId: string): Promise<JobPosting> {
+    const url = normalizeJobUrl(input.url);
+    try {
+      return await this.prisma.jobPosting.create({
+        data: { ...input, url, userId },
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('You have already saved this job posting');
+      }
+      throw error;
+    }
   }
 
   async update(input: UpdateJobPostingInput, userId: string): Promise<JobPosting> {
-    const { id, ...data } = input;
+    const { id, ...rest } = input;
     await this.findOne(id, userId);
-    return this.prisma.jobPosting.update({ where: { id }, data });
+    // Normalize here too, so an edited URL can't sidestep the duplicate guard.
+    const data = rest.url ? { ...rest, url: normalizeJobUrl(rest.url) } : rest;
+    try {
+      return await this.prisma.jobPosting.update({ where: { id }, data });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('You have already saved this job posting');
+      }
+      throw error;
+    }
   }
 
   async delete(id: string, userId: string): Promise<JobPosting> {

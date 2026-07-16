@@ -102,11 +102,15 @@ export default defineBackground(() => {
 
     try {
       const created = await createJobPosting(sanitized.input, cached!.token);
-      return { ok: true, id: created.id };
+      return { ok: true, id: created.id, coinReward: created.coinReward };
     } catch (error) {
       if (error instanceof GraphQLError && error.unauthenticated) {
         await clearToken();
         return { ok: false, needsAuth: true, error: error.message };
+      }
+      if (error instanceof GraphQLError && error.duplicate) {
+        // Not a failure worth alarming anyone about — the job is already there.
+        return { ok: false, duplicate: true, error: error.message };
       }
       return {
         ok: false,

@@ -6,6 +6,8 @@
   --border: #d4d4d8;
   --accent: #4f46e5;
   --accent-fg: #ffffff;
+  --ok: #15803d;
+  --danger: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -15,6 +17,9 @@
     --muted: #a1a1aa;
     --border: #3f3f46;
     --accent: #6366f1;
+    /* Lightened so they clear contrast against the dark surface. */
+    --ok: #4ade80;
+    --danger: #f87171;
   }
 }
 
@@ -101,4 +106,60 @@ input:focus-visible {
 .btn-primary:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+.btn-secondary {
+  margin-top: 6px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* A text button that reads as a link but stays a real <button> for keyboard
+   and screen-reader semantics — it performs an action, it isn't a navigation. */
+.linkbtn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkbtn:hover {
+  color: var(--fg);
+}
+
+.toast {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.toast-success {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  color: var(--ok);
+}
+
+/* A duplicate isn't an error — the job is already tracked, which is the
+   outcome the user wanted. Styled as information, not failure. */
+.toast-info {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+.toast-error {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
 }

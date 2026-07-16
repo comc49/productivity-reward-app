@@ -55,8 +55,26 @@
 
           <p id="source-note" class="muted source-note"></p>
 
+          <!-- Save failures land here: kept inline and next to the button so the
+               message can't be missed, and never auto-dismissed. -->
+          <p id="form-toast" class="toast toast-error" role="alert" hidden></p>
+
           <button id="save" class="btn btn-primary" type="submit">Save</button>
         </form>
+
+        <button id="open-tracker-link" class="linkbtn" type="button">
+          Open tracker
+        </button>
+      </section>
+
+      <!-- Shown after a save resolves: either newly saved, or already there. -->
+      <section id="saved-panel" class="panel" hidden>
+        <p id="saved-toast" class="toast" role="status"></p>
+        <p id="saved-detail" class="muted"></p>
+        <button id="open-tracker" class="btn btn-primary" type="button">
+          Open tracker
+        </button>
+        <button id="done" class="btn btn-secondary" type="button">Done</button>
       </section>
 
       <section id="loading" class="panel">

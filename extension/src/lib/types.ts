@@ -62,10 +62,14 @@ export interface SaveJobResult {
   ok: boolean;
   /** Present when ok. */
   id?: string;
+  /** Coin reward the saved posting will pay once you mark it Applied. */
+  coinReward?: number;
   /** Present when !ok. */
   error?: string;
   /** True when the failure is "user needs to sign in on the web app". */
   needsAuth?: boolean;
+  /** True when this posting was already saved — a soft, expected outcome. */
+  duplicate?: boolean;
 }
 
 export interface AuthState {
