@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobPostingInput } from './dto/create-job-posting.input';
 import { UpdateJobPostingInput } from './dto/update-job-posting.input';
@@ -25,7 +29,9 @@ export class JobPostingsService {
   }
 
   async findOne(id: string, userId: string): Promise<JobPosting> {
-    const posting = await this.prisma.jobPosting.findFirst({ where: { id, userId } });
+    const posting = await this.prisma.jobPosting.findFirst({
+      where: { id, userId },
+    });
     if (!posting) throw new NotFoundException(`Job posting ${id} not found`);
     return posting;
   }
@@ -37,7 +43,10 @@ export class JobPostingsService {
    * check, so two rapid saves of the same page can't both slip through. URLs are
    * canonicalized first — otherwise a stray ?utm_source would read as a new job.
    */
-  async create(input: CreateJobPostingInput, userId: string): Promise<JobPosting> {
+  async create(
+    input: CreateJobPostingInput,
+    userId: string,
+  ): Promise<JobPosting> {
     const url = normalizeJobUrl(input.url);
     try {
       return await this.prisma.jobPosting.create({
@@ -51,7 +60,10 @@ export class JobPostingsService {
     }
   }
 
-  async update(input: UpdateJobPostingInput, userId: string): Promise<JobPosting> {
+  async update(
+    input: UpdateJobPostingInput,
+    userId: string,
+  ): Promise<JobPosting> {
     const { id, ...rest } = input;
     await this.findOne(id, userId);
     // Normalize here too, so an edited URL can't sidestep the duplicate guard.
@@ -77,7 +89,11 @@ export class JobPostingsService {
    * atomic updateMany so concurrent calls can't both pay out: only the one that
    * flips the flag credits the wallet.
    */
-  async updateStatus(id: string, status: JobStatus, userId: string): Promise<JobPosting> {
+  async updateStatus(
+    id: string,
+    status: JobStatus,
+    userId: string,
+  ): Promise<JobPosting> {
     const posting = await this.findOne(id, userId);
 
     if (status !== 'APPLIED' || posting.coinsAwarded) {

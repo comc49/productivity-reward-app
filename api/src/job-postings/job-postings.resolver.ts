@@ -21,7 +21,10 @@ export class JobPostingsResolver {
   }
 
   @Query(() => JobPosting, { description: 'Get a single job posting by ID' })
-  jobPosting(@Args('id', { type: () => ID }) id: string, @CurrentUser() user: User) {
+  jobPosting(
+    @Args('id', { type: () => ID }) id: string,
+    @CurrentUser() user: User,
+  ) {
     return this.jobPostingsService.findOne(id, user.id);
   }
 

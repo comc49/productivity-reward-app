@@ -81,7 +81,7 @@ export const JobsStore = signalStore(
      */
     countsByStatus: computed(() => {
       const counts = Object.fromEntries(
-        JOB_STATUSES.map((status) => [status, 0])
+        JOB_STATUSES.map((status) => [status, 0]),
       ) as Record<JobStatus, number>;
       for (const job of jobs()) counts[job.status]++;
       return counts;
@@ -91,7 +91,7 @@ export const JobsStore = signalStore(
     coinsEarned: computed(() =>
       jobs()
         .filter((j) => j.coinsAwarded)
-        .reduce((sum, j) => sum + j.coinReward, 0)
+        .reduce((sum, j) => sum + j.coinReward, 0),
     ),
 
     /** Stat tile: postings whose appliedAt falls inside the trailing 7 days. */
@@ -126,7 +126,9 @@ export const JobsStore = signalStore(
       const key = sortKey();
       const factor = sortDirection() === 'asc' ? 1 : -1;
       // Copy first — Array.prototype.sort mutates, and `jobs` is store state.
-      return [...filteredJobs()].sort((a, b) => compare(a[key], b[key]) * factor);
+      return [...filteredJobs()].sort(
+        (a, b) => compare(a[key], b[key]) * factor,
+      );
     }),
   })),
   withMethods(
@@ -138,7 +140,7 @@ export const JobsStore = signalStore(
             apollo.query({
               query: GET_JOB_POSTINGS,
               fetchPolicy: 'network-only',
-            })
+            }),
           );
           const data = result.data;
           if (!data) return;
@@ -192,7 +194,7 @@ export const JobsStore = signalStore(
             apollo.mutate({
               mutation: UPDATE_JOB_STATUS,
               variables: { id, status },
-            })
+            }),
           );
 
           if (!result.data) return;
@@ -207,14 +209,18 @@ export const JobsStore = signalStore(
           if (justAwarded) {
             walletStore.addCoins(updated.coinReward);
             patchState(store, {
-              lastAward: { jobId: id, coins: updated.coinReward, at: Date.now() },
+              lastAward: {
+                jobId: id,
+                coins: updated.coinReward,
+                at: Date.now(),
+              },
             });
           }
         } catch {
           // Roll back to the pre-mutation status on failure.
           patchState(store, (s) => ({
             jobs: s.jobs.map((j) =>
-              j.id === id ? { ...j, status: previous.status } : j
+              j.id === id ? { ...j, status: previous.status } : j,
             ),
             error: 'Failed to update job status',
           }));
@@ -227,7 +233,7 @@ export const JobsStore = signalStore(
             apollo.mutate({
               mutation: CREATE_JOB_POSTING,
               variables: { input },
-            })
+            }),
           );
           if (!result.data) return;
           // Bound to a local so the null-narrowing survives into the callback —
@@ -244,7 +250,7 @@ export const JobsStore = signalStore(
         patchState(store, (s) => ({ jobs: s.jobs.filter((j) => j.id !== id) }));
         try {
           await firstValueFrom(
-            apollo.mutate({ mutation: DELETE_JOB_POSTING, variables: { id } })
+            apollo.mutate({ mutation: DELETE_JOB_POSTING, variables: { id } }),
           );
         } catch {
           patchState(store, {
@@ -253,6 +259,6 @@ export const JobsStore = signalStore(
           });
         }
       },
-    })
-  )
+    }),
+  ),
 );

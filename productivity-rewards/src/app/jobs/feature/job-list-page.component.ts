@@ -24,7 +24,9 @@ import {
       >
         <div class="mx-auto max-w-5xl px-4 py-3">
           <div class="flex items-center justify-between">
-            <h1 class="text-xl font-bold tracking-tight text-white">Job Tracker</h1>
+            <h1 class="text-xl font-bold tracking-tight text-white">
+              Job Tracker
+            </h1>
 
             <div class="flex items-center gap-3">
               <!-- Coin balance — same live region as the tasks page -->
@@ -34,7 +36,9 @@ import {
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
-                [attr.aria-label]="'Coin balance: ' + walletStore.balance() + ' coins'"
+                [attr.aria-label]="
+                  'Coin balance: ' + walletStore.balance() + ' coins'
+                "
               >
                 <span aria-hidden="true" class="text-lg leading-none">🪙</span>
                 <span class="text-sm font-bold text-white">
@@ -116,9 +120,14 @@ import {
         }
 
         <!-- ── Stat tiles ─────────────────────────────────────────── -->
-        <section aria-label="Job statistics" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <section
+          aria-label="Job statistics"
+          class="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        >
           <div class="rounded-xl border border-gray-200 bg-white p-4">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+            <p
+              class="text-xs font-medium uppercase tracking-wide text-gray-400"
+            >
               Coins earned
             </p>
             <p class="mt-1 text-2xl font-bold text-gray-800">
@@ -127,7 +136,9 @@ import {
           </div>
 
           <div class="rounded-xl border border-gray-200 bg-white p-4">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+            <p
+              class="text-xs font-medium uppercase tracking-wide text-gray-400"
+            >
               Applied this week
             </p>
             <p class="mt-1 text-2xl font-bold text-gray-800">
@@ -136,7 +147,9 @@ import {
           </div>
 
           <div class="rounded-xl border border-gray-200 bg-white p-4">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+            <p
+              class="text-xs font-medium uppercase tracking-wide text-gray-400"
+            >
               Offer rate
             </p>
             <p class="mt-1 text-2xl font-bold text-gray-800">
@@ -185,9 +198,25 @@ import {
               role="status"
               aria-live="polite"
             >
-              <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              <svg
+                class="h-5 w-5 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                />
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                />
               </svg>
               <span class="text-sm">Loading…</span>
             </div>
@@ -213,7 +242,9 @@ import {
               }
             </div>
           } @else {
-            <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+            <div
+              class="overflow-x-auto rounded-xl border border-gray-200 bg-white"
+            >
               <table class="w-full text-left text-sm">
                 <thead class="border-b border-gray-200 bg-gray-50">
                   <tr>
@@ -243,7 +274,9 @@ import {
                 </thead>
                 <tbody>
                   @for (job of jobsStore.visibleJobs(); track job.id) {
-                    <tr class="border-b border-gray-100 transition hover:bg-gray-50">
+                    <tr
+                      class="border-b border-gray-100 transition hover:bg-gray-50"
+                    >
                       <td class="px-4 py-3 align-middle">
                         <a
                           [href]="job.url"
@@ -254,7 +287,9 @@ import {
                           {{ job.title }}
                         </a>
                         @if (job.location) {
-                          <p class="text-xs text-gray-400">{{ job.location }}</p>
+                          <p class="text-xs text-gray-400">
+                            {{ job.location }}
+                          </p>
                         }
                       </td>
 
@@ -270,7 +305,9 @@ import {
                         />
                       </td>
 
-                      <td class="px-4 py-3 align-middle text-right whitespace-nowrap">
+                      <td
+                        class="px-4 py-3 align-middle text-right whitespace-nowrap"
+                      >
                         <span class="text-sm font-semibold text-gray-700">
                           🪙 {{ job.coinReward }}
                         </span>
@@ -353,7 +390,9 @@ export class JobListPageComponent implements OnInit {
 
   protected ariaSort(key: JobSortKey): 'ascending' | 'descending' | 'none' {
     if (this.jobsStore.sortKey() !== key) return 'none';
-    return this.jobsStore.sortDirection() === 'asc' ? 'ascending' : 'descending';
+    return this.jobsStore.sortDirection() === 'asc'
+      ? 'ascending'
+      : 'descending';
   }
 
   onStatusChange(id: string, status: JobStatus): void {

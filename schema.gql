@@ -74,10 +74,14 @@ enum JobStatus {
 type Mutation {
   completeDailyTask(id: ID!): DailyTask!
 
-  """Mark a task as completed and earn its coin reward"""
+  """
+  Mark a task as completed and earn its coin reward
+  """
   completeTask(id: ID!): Task!
 
-  """Consume seconds of news reading time. Returns remaining balance."""
+  """
+  Consume seconds of news reading time. Returns remaining balance.
+  """
   consumeNewsTime(seconds: Int!): Int!
 
   """
@@ -86,37 +90,57 @@ type Mutation {
   consumeWatchTime(seconds: Int!): Int!
   createDailyTask(input: CreateDailyTaskInput!): DailyTask!
 
-  """Save a new job posting"""
+  """
+  Save a new job posting
+  """
   createJobPosting(input: CreateJobPostingInput!): JobPosting!
 
-  """Create a new reward"""
+  """
+  Create a new reward
+  """
   createReward(input: CreateRewardInput!): Reward!
   createSubscription(input: CreateSubscriptionInput!): Subscription!
 
-  """Create a new task"""
+  """
+  Create a new task
+  """
   createTask(input: CreateTaskInput!): Task!
   deleteDailyTask(id: ID!): DailyTask!
 
-  """Delete a job posting"""
+  """
+  Delete a job posting
+  """
   deleteJobPosting(id: ID!): JobPosting!
   deleteSubscription(id: ID!): Subscription!
 
-  """Delete a task"""
+  """
+  Delete a task
+  """
   deleteTask(id: ID!): Task!
 
-  """Purchase news reading time with coins. Rate: 10 coins = 30 minutes."""
+  """
+  Purchase news reading time with coins. Rate: 10 coins = 30 minutes.
+  """
   purchaseNewsTime(minutes: Int!): NewsTimePurchase!
 
-  """Purchase watch time with coins. Rate: 10 coins = 30 minutes."""
+  """
+  Purchase watch time with coins. Rate: 10 coins = 30 minutes.
+  """
   purchaseWatchTime(minutes: Int!): WatchTimePurchase!
 
-  """Spend coins to redeem a reward"""
+  """
+  Spend coins to redeem a reward
+  """
   redeemReward(id: ID!): Reward!
 
-  """Reorder tasks. Accepts ids in the new desired order."""
+  """
+  Reorder tasks. Accepts ids in the new desired order.
+  """
   reorderTasks(orderedIds: [ID!]!): [Task!]!
 
-  """Edit an existing job posting"""
+  """
+  Edit an existing job posting
+  """
   updateJobPosting(input: UpdateJobPostingInput!): JobPosting!
 
   """
@@ -127,41 +151,63 @@ type Mutation {
 }
 
 type NewsTimePurchase {
-  """Updated coin balance after deduction"""
+  """
+  Updated coin balance after deduction
+  """
   coinBalance: Int!
 
-  """Updated news balance in seconds"""
+  """
+  Updated news balance in seconds
+  """
   newsBalance: Int!
 }
 
 type Query {
-  """Get the coin balance for the authenticated user"""
+  """
+  Get the coin balance for the authenticated user
+  """
   coinBalance: Int!
   dailyTasks: [DailyTask!]!
 
-  """Get a single job posting by ID"""
+  """
+  Get a single job posting by ID
+  """
   jobPosting(id: ID!): JobPosting!
 
-  """List all job postings for the authenticated user"""
+  """
+  List all job postings for the authenticated user
+  """
   jobPostings: [JobPosting!]!
 
-  """Get the news reading balance in seconds for the authenticated user"""
+  """
+  Get the news reading balance in seconds for the authenticated user
+  """
   newsBalance: Int!
 
-  """Get a single reward by ID"""
+  """
+  Get a single reward by ID
+  """
   reward(id: ID!): Reward!
 
-  """List all rewards"""
+  """
+  List all rewards
+  """
   rewards: [Reward!]!
   subscriptions: [Subscription!]!
 
-  """Get a single task by ID"""
+  """
+  Get a single task by ID
+  """
   task(id: ID!): Task!
 
-  """List all tasks for the authenticated user"""
+  """
+  List all tasks for the authenticated user
+  """
   tasks: [Task!]!
 
-  """Get the watch time balance in seconds for the authenticated user"""
+  """
+  Get the watch time balance in seconds for the authenticated user
+  """
   watchBalance: Int!
 }
 
@@ -232,9 +278,13 @@ enum UsageRating {
 }
 
 type WatchTimePurchase {
-  """Updated coin balance after deduction"""
+  """
+  Updated coin balance after deduction
+  """
   coinBalance: Int!
 
-  """Updated watch balance in seconds"""
+  """
+  Updated watch balance in seconds
+  """
   watchBalance: Int!
 }

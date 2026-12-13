@@ -1,6 +1,10 @@
 import { gql } from 'apollo-angular';
 import { TypedDocumentNode } from '@apollo/client/core';
-import { JobPosting, JobStatus, CreateJobPostingInput } from '../models/job-posting.model';
+import {
+  JobPosting,
+  JobStatus,
+  CreateJobPostingInput,
+} from '../models/job-posting.model';
 
 export interface GetJobPostingsResult {
   jobPostings: JobPosting[];

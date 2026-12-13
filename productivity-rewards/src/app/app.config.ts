@@ -27,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(
       appRoutes,
-      withNavigationErrorHandler(e => {
+      withNavigationErrorHandler((e) => {
         if (e.error?.message?.includes('Failed to fetch')) {
           window.location.assign(e.url);
         }

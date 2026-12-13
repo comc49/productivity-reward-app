@@ -4,7 +4,9 @@ import { normalizeJobUrl } from './normalize-url';
 describe('normalizeJobUrl', () => {
   it('strips utm_* tracking params', () => {
     expect(
-      normalizeJobUrl('https://example.com/jobs/1?utm_source=x&utm_medium=email'),
+      normalizeJobUrl(
+        'https://example.com/jobs/1?utm_source=x&utm_medium=email',
+      ),
     ).toBe('https://example.com/jobs/1');
   });
 
@@ -36,7 +38,9 @@ describe('normalizeJobUrl', () => {
     expect(normalizeJobUrl('https://example.com/jobs/1/')).toBe(
       'https://example.com/jobs/1',
     );
-    expect(normalizeJobUrl('https://example.com/')).toBe('https://example.com/');
+    expect(normalizeJobUrl('https://example.com/')).toBe(
+      'https://example.com/',
+    );
   });
 
   it('lowercases the host but never the path', () => {

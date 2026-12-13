@@ -34,7 +34,7 @@ interface ChromeLike {
     sendMessage?: (
       extensionId: string,
       message: unknown,
-      callback?: (response: unknown) => void
+      callback?: (response: unknown) => void,
     ) => void;
     lastError?: { message?: string };
   };
@@ -104,7 +104,7 @@ export class ExtensionBridgeService {
       getChrome()?.runtime?.sendMessage?.(
         this.extensionId,
         message,
-        () => void getChrome()?.runtime?.lastError
+        () => void getChrome()?.runtime?.lastError,
       );
     } catch {
       // sendMessage throws synchronously for a malformed/unknown extension ID.

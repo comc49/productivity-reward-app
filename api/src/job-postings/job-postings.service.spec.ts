@@ -28,7 +28,9 @@ const makePrisma = () => {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     wallet: {
-      upsert: vi.fn().mockResolvedValue({ id: 'w1', userId: USER_ID, balance: 50 }),
+      upsert: vi
+        .fn()
+        .mockResolvedValue({ id: 'w1', userId: USER_ID, balance: 50 }),
     },
   };
   return {
@@ -37,10 +39,14 @@ const makePrisma = () => {
       findMany: vi.fn().mockResolvedValue([mockPosting]),
       findFirst: vi.fn().mockResolvedValue(mockPosting),
       create: vi.fn().mockResolvedValue(mockPosting),
-      update: vi.fn().mockResolvedValue({ ...mockPosting, status: 'INTERVIEWING' }),
+      update: vi
+        .fn()
+        .mockResolvedValue({ ...mockPosting, status: 'INTERVIEWING' }),
       delete: vi.fn().mockResolvedValue(mockPosting),
     },
-    $transaction: vi.fn().mockImplementation((fn: (t: typeof tx) => unknown) => fn(tx)),
+    $transaction: vi
+      .fn()
+      .mockImplementation((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
 };
 
@@ -51,7 +57,10 @@ describe('JobPostingsService', () => {
   beforeEach(async () => {
     prisma = makePrisma();
     const module = await Test.createTestingModule({
-      providers: [JobPostingsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        JobPostingsService,
+        { provide: PrismaService, useValue: prisma },
+      ],
     }).compile();
     service = module.get(JobPostingsService);
   });
@@ -70,13 +79,18 @@ describe('JobPostingsService', () => {
   describe('findOne', () => {
     it('throws NotFoundException when the posting does not belong to the user', async () => {
       prisma.jobPosting.findFirst.mockResolvedValue(null);
-      await expect(service.findOne('missing', USER_ID)).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('missing', USER_ID)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('create', () => {
     it('attaches the userId', async () => {
-      await service.create({ title: 'Dev', url: 'https://example.com/2' }, USER_ID);
+      await service.create(
+        { title: 'Dev', url: 'https://example.com/2' },
+        USER_ID,
+      );
       expect(prisma.jobPosting.create).toHaveBeenCalledWith({
         data: { title: 'Dev', url: 'https://example.com/2', userId: USER_ID },
       });
@@ -130,7 +144,10 @@ describe('JobPostingsService', () => {
     it('translates a unique-constraint violation into a ConflictException', async () => {
       prisma.jobPosting.update.mockRejectedValueOnce({ code: 'P2002' });
       await expect(
-        service.update({ id: 'job-1', url: 'https://example.com/taken' }, USER_ID),
+        service.update(
+          { id: 'job-1', url: 'https://example.com/taken' },
+          USER_ID,
+        ),
       ).rejects.toThrow(ConflictException);
     });
 
@@ -149,7 +166,10 @@ describe('JobPostingsService', () => {
 
       expect(prisma.tx.jobPosting.updateMany).toHaveBeenCalledWith({
         where: { id: 'job-1', userId: USER_ID, coinsAwarded: false },
-        data: expect.objectContaining({ status: 'APPLIED', coinsAwarded: true }),
+        data: expect.objectContaining({
+          status: 'APPLIED',
+          coinsAwarded: true,
+        }),
       });
       expect(prisma.tx.wallet.upsert).toHaveBeenCalledWith({
         where: { userId: USER_ID },
@@ -218,9 +238,9 @@ describe('JobPostingsService', () => {
 
     it('throws NotFoundException for a posting owned by another user', async () => {
       prisma.jobPosting.findFirst.mockResolvedValue(null);
-      await expect(service.updateStatus('job-1', 'APPLIED', USER_ID)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.updateStatus('job-1', 'APPLIED', USER_ID),
+      ).rejects.toThrow(NotFoundException);
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
   });

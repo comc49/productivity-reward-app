@@ -6,7 +6,8 @@ import { JobsStore } from './jobs.store';
 import { WalletStore } from '../../wallet/data-access/wallet.store';
 import { JobPosting, JobStatus } from '../models/job-posting.model';
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+const daysAgo = (n: number) =>
+  new Date(Date.now() - n * 86_400_000).toISOString();
 
 const mockJob = (overrides: Partial<JobPosting> = {}): JobPosting => ({
   id: 'j1',
@@ -24,9 +25,11 @@ const mockJob = (overrides: Partial<JobPosting> = {}): JobPosting => ({
 });
 
 const makeMockApollo = (overrides?: object) => ({
-  query: vi.fn().mockReturnValue(
-    of({ data: { jobPostings: [mockJob()], coinBalance: 50 } }),
-  ),
+  query: vi
+    .fn()
+    .mockReturnValue(
+      of({ data: { jobPostings: [mockJob()], coinBalance: 50 } }),
+    ),
   mutate: vi.fn().mockReturnValue(
     of({
       data: {
@@ -46,7 +49,10 @@ const makeMockApollo = (overrides?: object) => ({
 describe('JobsStore', () => {
   let store: InstanceType<typeof JobsStore>;
   let mockApollo: ReturnType<typeof makeMockApollo>;
-  let walletStore: { setBalance: ReturnType<typeof vi.fn>; addCoins: ReturnType<typeof vi.fn> };
+  let walletStore: {
+    setBalance: ReturnType<typeof vi.fn>;
+    addCoins: ReturnType<typeof vi.fn>;
+  };
 
   /** Seeds the store with an explicit set of postings via loadJobs. */
   const seed = (jobs: JobPosting[], coinBalance = 0) => {
@@ -87,7 +93,9 @@ describe('JobsStore', () => {
     });
 
     it('sets error when query fails', async () => {
-      mockApollo.query.mockReturnValue(throwError(() => new Error('network error')));
+      mockApollo.query.mockReturnValue(
+        throwError(() => new Error('network error')),
+      );
       await store.loadJobs();
       expect(store.error()).toBe('Failed to load jobs');
     });
@@ -180,18 +188,28 @@ describe('JobsStore', () => {
 
     it('sorts ascending on first click of a column', () => {
       store.sortBy('title');
-      expect(store.visibleJobs().map((j) => j.title)).toEqual(['Alpha', 'Beta', 'Gamma']);
+      expect(store.visibleJobs().map((j) => j.title)).toEqual([
+        'Alpha',
+        'Beta',
+        'Gamma',
+      ]);
     });
 
     it('flips direction when the same column is clicked again', () => {
       store.sortBy('title');
       store.sortBy('title');
-      expect(store.visibleJobs().map((j) => j.title)).toEqual(['Gamma', 'Beta', 'Alpha']);
+      expect(store.visibleJobs().map((j) => j.title)).toEqual([
+        'Gamma',
+        'Beta',
+        'Alpha',
+      ]);
     });
 
     it('sorts numerically on coinReward', () => {
       store.sortBy('coinReward');
-      expect(store.visibleJobs().map((j) => j.coinReward)).toEqual([10, 20, 30]);
+      expect(store.visibleJobs().map((j) => j.coinReward)).toEqual([
+        10, 20, 30,
+      ]);
     });
 
     it('applies the filter before sorting', () => {
@@ -226,7 +244,12 @@ describe('JobsStore', () => {
     it('does NOT award again on re-apply after rejection (coinsAwarded already true)', async () => {
       // Posting was already paid out, then rejected. Re-applying must not pay.
       await seed([
-        mockJob({ id: 'j1', status: 'REJECTED', coinsAwarded: true, coinReward: 20 }),
+        mockJob({
+          id: 'j1',
+          status: 'REJECTED',
+          coinsAwarded: true,
+          coinReward: 20,
+        }),
       ]);
       // Server returns coinsAwarded: true — unchanged, and no payout happened.
       mockApollo.mutate.mockReturnValue(
@@ -251,7 +274,9 @@ describe('JobsStore', () => {
     });
 
     it('does not award when moving to a non-APPLIED status', async () => {
-      await seed([mockJob({ id: 'j1', status: 'APPLIED', coinsAwarded: true })]);
+      await seed([
+        mockJob({ id: 'j1', status: 'APPLIED', coinsAwarded: true }),
+      ]);
       mockApollo.mutate.mockReturnValue(
         of({
           data: {
@@ -321,7 +346,9 @@ describe('JobsStore', () => {
 
     it('rolls back the status and does not award when the mutation fails', async () => {
       await seed([mockJob({ id: 'j1', status: 'SAVED', coinsAwarded: false })]);
-      mockApollo.mutate.mockReturnValue(throwError(() => new Error('server error')));
+      mockApollo.mutate.mockReturnValue(
+        throwError(() => new Error('server error')),
+      );
 
       await store.updateStatus('j1', 'APPLIED');
 
@@ -346,9 +373,14 @@ describe('JobsStore', () => {
     it('prepends the new posting', async () => {
       await seed([mockJob({ id: 'j1' })]);
       const created = mockJob({ id: 'j2', title: 'New role' });
-      mockApollo.mutate.mockReturnValue(of({ data: { createJobPosting: created } }));
+      mockApollo.mutate.mockReturnValue(
+        of({ data: { createJobPosting: created } }),
+      );
 
-      await store.createJob({ title: 'New role', url: 'https://example.com/j2' });
+      await store.createJob({
+        title: 'New role',
+        url: 'https://example.com/j2',
+      });
 
       expect(store.jobs()).toHaveLength(2);
       expect(store.jobs()[0].title).toBe('New role');
@@ -364,7 +396,9 @@ describe('JobsStore', () => {
   describe('deleteJob', () => {
     it('removes the posting optimistically', async () => {
       await seed([mockJob({ id: 'j1' }), mockJob({ id: 'j2' })]);
-      mockApollo.mutate.mockReturnValue(of({ data: { deleteJobPosting: { id: 'j1' } } }));
+      mockApollo.mutate.mockReturnValue(
+        of({ data: { deleteJobPosting: { id: 'j1' } } }),
+      );
 
       await store.deleteJob('j1');
 
@@ -385,5 +419,11 @@ describe('JobsStore', () => {
 
 // A `JobStatus` typo would be a compile error, not a runtime one — this keeps the
 // union honest against the schema enum.
-const _statusCheck: JobStatus[] = ['SAVED', 'APPLIED', 'INTERVIEWING', 'OFFER', 'REJECTED'];
+const _statusCheck: JobStatus[] = [
+  'SAVED',
+  'APPLIED',
+  'INTERVIEWING',
+  'OFFER',
+  'REJECTED',
+];
 void _statusCheck;

@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Auth } from '@angular/fire/auth';
-import { ExtensionBridgeService, EXTENSION_ID } from './extension-bridge.service';
+import {
+  ExtensionBridgeService,
+  EXTENSION_ID,
+} from './extension-bridge.service';
 
 const EXT_ID = 'abcdefghijklmnopabcdefghijklmnop';
 
@@ -13,7 +16,8 @@ const setupChrome = (sendMessage?: Mock, lastError?: { message?: string }) => {
   };
 };
 
-const clearChrome = () => delete (globalThis as Record<string, unknown>)['chrome'];
+const clearChrome = () =>
+  delete (globalThis as Record<string, unknown>)['chrome'];
 
 /** Builds a fake Firebase user whose token result the bridge will read. */
 const fakeUser = (token: string, expirationTime: string) => ({
@@ -37,7 +41,10 @@ describe('ExtensionBridgeService', () => {
   };
 
   /** Runs init() then invokes the registered token-change callback with `user`. */
-  const initAndEmit = async (service: ExtensionBridgeService, user: unknown) => {
+  const initAndEmit = async (
+    service: ExtensionBridgeService,
+    user: unknown,
+  ) => {
     service.init();
     const callback = onIdTokenChanged.mock.calls.at(-1)?.[0];
     if (callback) await callback(user);
@@ -111,7 +118,9 @@ describe('ExtensionBridgeService', () => {
     });
 
     it('does not push when the token cannot be fetched', async () => {
-      const user = { getIdTokenResult: vi.fn().mockRejectedValue(new Error('offline')) };
+      const user = {
+        getIdTokenResult: vi.fn().mockRejectedValue(new Error('offline')),
+      };
 
       await expect(initAndEmit(createService(), user)).resolves.not.toThrow();
       expect(sendMessage).not.toHaveBeenCalled();
@@ -128,7 +137,10 @@ describe('ExtensionBridgeService', () => {
       });
 
       await expect(
-        initAndEmit(createService(), fakeUser('tok', new Date(Date.now() + 1000).toISOString())),
+        initAndEmit(
+          createService(),
+          fakeUser('tok', new Date(Date.now() + 1000).toISOString()),
+        ),
       ).resolves.not.toThrow();
     });
   });

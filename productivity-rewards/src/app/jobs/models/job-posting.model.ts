@@ -50,6 +50,11 @@ export interface CreateJobPostingInput {
 }
 
 /** Columns the jobs table can be sorted by. */
-export type JobSortKey = 'title' | 'company' | 'status' | 'coinReward' | 'createdAt';
+export type JobSortKey =
+  | 'title'
+  | 'company'
+  | 'status'
+  | 'coinReward'
+  | 'createdAt';
 
 export type SortDirection = 'asc' | 'desc';

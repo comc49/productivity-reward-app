@@ -58,6 +58,8 @@ export class JobStatusSelectComponent {
   }
 
   protected onChange(event: Event): void {
-    this.statusChange.emit((event.target as HTMLSelectElement).value as JobStatus);
+    this.statusChange.emit(
+      (event.target as HTMLSelectElement).value as JobStatus,
+    );
   }
 }
