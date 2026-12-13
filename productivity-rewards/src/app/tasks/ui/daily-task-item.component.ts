@@ -12,6 +12,8 @@ export interface DailyTaskWithStatus extends DailyTask {
     <article
       class="flex items-center gap-4 rounded-xl border bg-white p-4 shadow-sm transition-opacity"
       [class.opacity-50]="task().completedToday"
+      [class.ring-2]="isActive()"
+      [class.ring-indigo-400]="isActive()"
       [attr.aria-labelledby]="'daily-task-title-' + task().id"
     >
       <!-- Status indicator -->
@@ -24,8 +26,13 @@ export interface DailyTaskWithStatus extends DailyTask {
       >
         @if (task().completedToday) {
           <svg class="h-3 w-3 text-white" viewBox="0 0 12 12" fill="none">
-            <path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round"/>
+            <path
+              d="M2 6l3 3 5-5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
           </svg>
         }
       </div>
@@ -48,19 +55,31 @@ export interface DailyTaskWithStatus extends DailyTask {
         </span>
       </div>
 
-      <!-- Complete button -->
-      <button
-        type="button"
-        [disabled]="task().completedToday"
-        class="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white
-               shadow-sm transition hover:bg-indigo-700
-               focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
-               disabled:cursor-not-allowed disabled:opacity-50"
-        [attr.aria-label]="'Complete ' + task().title"
-        (click)="complete.emit(task().id)"
-      >
-        {{ task().completedToday ? 'Done' : 'Complete' }}
-      </button>
+      <!-- Start button: daily tasks are earned by running their timer -->
+      @if (isActive()) {
+        <span
+          class="shrink-0 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700
+                 ring-1 ring-indigo-200"
+          role="status"
+        >
+          In progress
+        </span>
+      } @else {
+        <button
+          type="button"
+          [disabled]="task().completedToday || startDisabled()"
+          class="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white
+                 shadow-sm transition hover:bg-indigo-700
+                 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+                 disabled:cursor-not-allowed disabled:opacity-50"
+          [attr.aria-label]="
+            'Start ' + task().title + ' (' + task().coinReward + ' minutes)'
+          "
+          (click)="startTask.emit(task().id)"
+        >
+          {{ task().completedToday ? 'Done' : 'Start' }}
+        </button>
+      }
 
       <!-- Delete button -->
       <button
@@ -78,6 +97,10 @@ export interface DailyTaskWithStatus extends DailyTask {
 })
 export class DailyTaskItemComponent {
   readonly task = input.required<DailyTaskWithStatus>();
-  readonly complete = output<string>();
+  /** This task's timer is the one running. */
+  readonly isActive = input(false);
+  /** Another task is running (only one at a time). */
+  readonly startDisabled = input(false);
+  readonly startTask = output<string>();
   readonly delete = output<string>();
 }

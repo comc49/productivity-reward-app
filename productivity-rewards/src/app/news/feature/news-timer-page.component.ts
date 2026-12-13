@@ -1,7 +1,16 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NewsTimeStore } from '../data-access/news-time.store';
 import { NEWS_SITES, NewsSite } from './news-sites-page.component';
+import { TaskSessionStore } from '../../tasks/data-access/task-session.store';
+import { RewardsLockedNoticeComponent } from '../../tasks/ui/rewards-locked-notice.component';
 
 const CONSUME_INTERVAL_S = 10;
 const COINS_PER_10_MIN = 10;
@@ -11,18 +20,29 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
 @Component({
   selector: 'app-news-timer-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RewardsLockedNoticeComponent],
   template: `
     <div class="min-h-screen bg-gray-50">
-      <header class="sticky top-0 z-10 border-b border-emerald-800 bg-emerald-700 shadow-md">
-        <div class="mx-auto flex max-w-xl items-center justify-between px-4 py-4">
+      <header
+        class="sticky top-0 z-10 border-b border-emerald-800 bg-emerald-700 shadow-md"
+      >
+        <div
+          class="mx-auto flex max-w-xl items-center justify-between px-4 py-4"
+        >
           <div class="flex items-center gap-4">
-            <a routerLink="/news/sites" class="text-emerald-200 transition hover:text-white text-sm">
+            <a
+              routerLink="/news/sites"
+              class="text-emerald-200 transition hover:text-white text-sm"
+            >
               ← Sites
             </a>
-            <h1 class="text-lg font-bold text-white">{{ site()?.name ?? 'Reading' }}</h1>
+            <h1 class="text-lg font-bold text-white">
+              {{ site()?.name ?? 'Reading' }}
+            </h1>
           </div>
-          <div class="flex items-center gap-2 rounded-lg bg-emerald-800 px-3 py-1.5">
+          <div
+            class="flex items-center gap-2 rounded-lg bg-emerald-800 px-3 py-1.5"
+          >
             <span class="text-xs text-emerald-300">Balance:</span>
             <span
               class="font-mono text-sm font-semibold"
@@ -35,11 +55,22 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
         </div>
       </header>
 
-      <main class="mx-auto max-w-xl px-4 py-12 flex flex-col items-center gap-8">
+      <main
+        class="mx-auto max-w-xl px-4 py-12 flex flex-col items-center gap-8"
+      >
+        @if (taskSessionStore.isRunning()) {
+          <app-rewards-locked-notice
+            class="block w-full"
+            [taskTitle]="taskSessionStore.session()?.title ?? ''"
+            [remainingLabel]="taskSessionStore.remainingLabel()"
+          />
+        }
 
         <!-- Site card -->
         @if (site(); as s) {
-          <div class="w-full rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100 text-center">
+          <div
+            class="w-full rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100 text-center"
+          >
             <span class="text-5xl">{{ s.icon }}</span>
             <p class="mt-3 text-xl font-bold text-gray-900">{{ s.name }}</p>
             <p class="mt-1 text-sm text-gray-500">{{ s.description }}</p>
@@ -58,16 +89,25 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
         <!-- Timer -->
         @if (timerState() !== 'blocked') {
           <div class="flex flex-col items-center gap-2">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">
-              @if (timerState() === 'ready') { Ready to start }
-              @else if (timerState() === 'running') { Reading... }
-              @else if (timerState() === 'paused') { Paused }
-              @else if (timerState() === 'done') { Session complete }
+            <p
+              class="text-xs font-semibold uppercase tracking-wide text-gray-400"
+            >
+              @if (timerState() === 'ready') {
+                Ready to start
+              } @else if (timerState() === 'running') {
+                Reading...
+              } @else if (timerState() === 'paused') {
+                Paused
+              } @else if (timerState() === 'done') {
+                Session complete
+              }
             </p>
             <p
               class="font-mono text-7xl font-extrabold tabular-nums"
               [class.text-emerald-600]="timerState() === 'running'"
-              [class.text-gray-400]="timerState() === 'paused' || timerState() === 'ready'"
+              [class.text-gray-400]="
+                timerState() === 'paused' || timerState() === 'ready'
+              "
               [class.text-gray-900]="timerState() === 'done'"
             >
               {{ formattedSessionTime() }}
@@ -80,10 +120,16 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
             @if (timerState() === 'ready' || timerState() === 'paused') {
               <button
                 (click)="resume()"
+                [disabled]="taskSessionStore.isRunning()"
                 class="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold
-                       text-white transition hover:bg-emerald-700"
+                       text-white transition hover:bg-emerald-700
+                       disabled:cursor-not-allowed disabled:opacity-50"
               >
-                @if (timerState() === 'ready') { Start Timer } @else { Resume }
+                @if (timerState() === 'ready') {
+                  Start Timer
+                } @else {
+                  Resume
+                }
               </button>
             }
             @if (timerState() === 'running') {
@@ -107,33 +153,45 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
           </div>
 
           @if (timerState() === 'done') {
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-4 text-center text-sm text-emerald-800">
+            <div
+              class="rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-4 text-center text-sm text-emerald-800"
+            >
               Great reading session! You used {{ formattedSessionTime() }}.
-              <a routerLink="/news/sites" class="ml-2 font-semibold underline">Read more →</a>
+              <a routerLink="/news/sites" class="ml-2 font-semibold underline"
+                >Read more →</a
+              >
             </div>
           }
         }
 
         <!-- Blocked state -->
         @if (timerState() === 'blocked') {
-          <div class="flex flex-col items-center gap-6 rounded-2xl bg-white p-8 shadow-sm
-                      ring-1 ring-red-200 text-center w-full">
+          <div
+            class="flex flex-col items-center gap-6 rounded-2xl bg-white p-8 shadow-sm
+                      ring-1 ring-red-200 text-center w-full"
+          >
             <span class="text-5xl">⏱️</span>
             <div>
-              <p class="text-xl font-bold text-gray-900">Reading time ran out</p>
-              <p class="mt-1 text-sm text-gray-500">Purchase more time to keep reading</p>
+              <p class="text-xl font-bold text-gray-900">
+                Reading time ran out
+              </p>
+              <p class="mt-1 text-sm text-gray-500">
+                Purchase more time to keep reading
+              </p>
             </div>
             <div class="flex flex-wrap justify-center gap-3">
               @for (opt of purchaseOptions; track opt.minutes) {
                 <button
                   (click)="purchase(opt.minutes)"
-                  [disabled]="store.isLoading()"
+                  [disabled]="store.isLoading() || taskSessionStore.isRunning()"
                   class="rounded-xl border border-emerald-500 bg-emerald-600 px-5 py-3
                          text-sm font-semibold text-white transition hover:bg-emerald-700
                          disabled:opacity-50"
                 >
                   {{ opt.minutes }} min
-                  <span class="ml-1 text-emerald-300">· {{ opt.coins }} coins</span>
+                  <span class="ml-1 text-emerald-300"
+                    >· {{ opt.coins }} coins</span
+                  >
                 </button>
               }
             </div>
@@ -145,13 +203,15 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
 
         <!-- Buy more time bar (while running/paused) -->
         @if (timerState() === 'running' || timerState() === 'paused') {
-          <div class="w-full flex flex-wrap items-center gap-3 rounded-xl bg-white px-4 py-3
-                      shadow-sm ring-1 ring-gray-100">
+          <div
+            class="w-full flex flex-wrap items-center gap-3 rounded-xl bg-white px-4 py-3
+                      shadow-sm ring-1 ring-gray-100"
+          >
             <span class="text-sm text-gray-400">Buy more time:</span>
             @for (opt of purchaseOptions; track opt.minutes) {
               <button
                 (click)="purchase(opt.minutes)"
-                [disabled]="store.isLoading()"
+                [disabled]="store.isLoading() || taskSessionStore.isRunning()"
                 class="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium
                        transition hover:bg-emerald-100 hover:text-emerald-700
                        disabled:opacity-50"
@@ -160,11 +220,12 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
               </button>
             }
             @if (purchaseError()) {
-              <span class="ml-auto text-xs text-red-500">{{ purchaseError() }}</span>
+              <span class="ml-auto text-xs text-red-500">{{
+                purchaseError()
+              }}</span>
             }
           </div>
         }
-
       </main>
     </div>
   `,
@@ -172,6 +233,7 @@ type TimerState = 'ready' | 'running' | 'paused' | 'done' | 'blocked';
 export class NewsTimerPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   protected readonly store = inject(NewsTimeStore);
+  protected readonly taskSessionStore = inject(TaskSessionStore);
 
   protected readonly timerState = signal<TimerState>('ready');
   protected readonly sessionSeconds = signal(0);
@@ -182,7 +244,7 @@ export class NewsTimerPageComponent implements OnInit, OnDestroy {
 
   protected readonly site = computed<NewsSite | undefined>(() => {
     const id = this.route.snapshot.paramMap.get('id');
-    return NEWS_SITES.find(s => s.id === id);
+    return NEWS_SITES.find((s) => s.id === id);
   });
 
   protected readonly formattedBalance = computed(() => {
@@ -210,6 +272,7 @@ export class NewsTimerPageComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.store.loadBalance();
+    this.taskSessionStore.loadActive();
   }
 
   ngOnDestroy(): void {
@@ -217,6 +280,7 @@ export class NewsTimerPageComponent implements OnInit, OnDestroy {
   }
 
   protected resume(): void {
+    if (this.taskSessionStore.isRunning()) return;
     if (this.store.balanceSeconds() <= 0) {
       this.timerState.set('blocked');
       return;
@@ -238,8 +302,12 @@ export class NewsTimerPageComponent implements OnInit, OnDestroy {
   private startTick(): void {
     this.stopTick();
     this.tickInterval = setInterval(() => {
+      if (this.taskSessionStore.isRunning()) {
+        this.pause();
+        return;
+      }
       this.tickAccum++;
-      this.sessionSeconds.update(s => s + 1);
+      this.sessionSeconds.update((s) => s + 1);
       this.store.decrementLocal(1);
 
       if (this.store.balanceSeconds() <= 0) {

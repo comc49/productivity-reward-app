@@ -31,9 +31,10 @@
       "pending_count": "{{ count }} pendientes",
       "loading": "Cargando tareas…",
       "empty": "Aún no hay tareas. ¡Agrega tu primera tarea arriba!",
-      "complete_button": "Completar",
-      "complete_aria_label": "Completar \"{{ title }}\" y ganar {{ coins }} monedas",
-      "completed_badge": "Completada"
+      "completed_badge": "Completada",
+      "start_button": "Empezar",
+      "start_aria_label": "Empezar \"{{ title }}\": {{ minutes }} minutos para ganar {{ coins }} monedas",
+      "in_progress": "En curso"
     }
   }
 }

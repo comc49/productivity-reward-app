@@ -31,9 +31,10 @@
       "pending_count": "{{ count }} pending",
       "loading": "Loading tasks…",
       "empty": "No tasks yet. Add your first task above!",
-      "complete_button": "Complete",
-      "complete_aria_label": "Complete \"{{ title }}\" and earn {{ coins }} coins",
-      "completed_badge": "Completed"
+      "completed_badge": "Completed",
+      "start_button": "Start",
+      "start_aria_label": "Start \"{{ title }}\": {{ minutes }} minutes to earn {{ coins }} coins",
+      "in_progress": "In progress"
     }
   }
 }

@@ -9,9 +9,8 @@ import {
   withState,
 } from '@ngrx/signals';
 import { CreateTaskInput, Task } from '../models/task.model';
-import { WalletStore } from '../../wallet';
+import { WalletStore } from '../../wallet/data-access/wallet.store';
 import {
-  COMPLETE_TASK,
   CREATE_TASK,
   DELETE_TASK,
   GET_TASKS,
@@ -46,46 +45,27 @@ export const TasksStore = signalStore(
             apollo.query({
               query: GET_TASKS,
               fetchPolicy: 'network-only',
-            })
+            }),
           );
           const data = result.data;
           if (!data) return;
           patchState(store, { tasks: data.tasks, isLoading: false });
           walletStore.setBalance(data.coinBalance);
         } catch {
-          patchState(store, { isLoading: false, error: 'Failed to load tasks' });
+          patchState(store, {
+            isLoading: false,
+            error: 'Failed to load tasks',
+          });
         }
       },
 
-      async completeTask(id: string): Promise<void> {
-        // Optimistically mark the task as completed in the UI immediately
+      /** Called once the server has paid out a finished timed task. */
+      markCompleted(id: string): void {
         patchState(store, (s) => ({
           tasks: s.tasks.map((t) =>
-            t.id === id ? { ...t, isCompleted: true } : t
+            t.id === id ? { ...t, isCompleted: true } : t,
           ),
         }));
-
-        try {
-          const result = await firstValueFrom(
-            apollo.mutate({
-              mutation: COMPLETE_TASK,
-              variables: { id },
-            })
-          );
-
-          if (!result.data) return;
-
-          // Sync the confirmed coin reward from the server response
-          walletStore.addCoins(result.data.completeTask.coinReward);
-        } catch {
-          // Roll back the optimistic update on failure
-          patchState(store, (s) => ({
-            tasks: s.tasks.map((t) =>
-              t.id === id ? { ...t, isCompleted: false } : t
-            ),
-            error: 'Failed to complete task',
-          }));
-        }
       },
 
       async deleteTask(id: string): Promise<void> {
@@ -95,10 +75,13 @@ export const TasksStore = signalStore(
         }));
         try {
           await firstValueFrom(
-            apollo.mutate({ mutation: DELETE_TASK, variables: { id } })
+            apollo.mutate({ mutation: DELETE_TASK, variables: { id } }),
           );
         } catch {
-          patchState(store, { tasks: snapshot, error: 'Failed to delete task' });
+          patchState(store, {
+            tasks: snapshot,
+            error: 'Failed to delete task',
+          });
         }
       },
 
@@ -133,7 +116,10 @@ export const TasksStore = signalStore(
             }),
           );
         } catch {
-          patchState(store, { tasks: snapshot, error: 'Failed to reorder tasks' });
+          patchState(store, {
+            tasks: snapshot,
+            error: 'Failed to reorder tasks',
+          });
         }
       },
 
@@ -143,7 +129,7 @@ export const TasksStore = signalStore(
             apollo.mutate({
               mutation: CREATE_TASK,
               variables: { input },
-            })
+            }),
           );
           if (!result.data) return;
           patchState(store, (s) => ({
@@ -153,6 +139,6 @@ export const TasksStore = signalStore(
           patchState(store, { error: 'Failed to create task' });
         }
       },
-    })
-  )
+    }),
+  ),
 );

@@ -1,23 +1,34 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Apollo } from 'apollo-angular';
 import { WatchTimeStore } from './watch-time.store';
 import { WalletStore } from '../../wallet/data-access/wallet.store';
+import { TaskSessionStore } from '../../tasks/data-access/task-session.store';
 
 const makeMockApollo = () => ({
   query: vi.fn().mockReturnValue(of({ data: { watchBalance: 600 } })),
-  mutate: vi.fn().mockReturnValue(
-    of({ data: { purchaseWatchTime: { watchBalance: 2400, coinBalance: 80 } } }),
-  ),
+  mutate: vi
+    .fn()
+    .mockReturnValue(
+      of({
+        data: { purchaseWatchTime: { watchBalance: 2400, coinBalance: 80 } },
+      }),
+    ),
 });
 
 describe('WatchTimeStore', () => {
   let store: InstanceType<typeof WatchTimeStore>;
-  let mockApollo: { query: ReturnType<typeof vi.fn>; mutate: ReturnType<typeof vi.fn> };
+  let mockApollo: {
+    query: ReturnType<typeof vi.fn>;
+    mutate: ReturnType<typeof vi.fn>;
+  };
   let walletStore: { setBalance: ReturnType<typeof vi.fn> };
 
+  let taskSessionStore: { loadActive: ReturnType<typeof vi.fn> };
+
   beforeEach(() => {
+    taskSessionStore = { loadActive: vi.fn() };
     mockApollo = makeMockApollo();
     walletStore = { setBalance: vi.fn() };
 
@@ -26,6 +37,7 @@ describe('WatchTimeStore', () => {
         WatchTimeStore,
         { provide: Apollo, useValue: mockApollo },
         { provide: WalletStore, useValue: walletStore },
+        { provide: TaskSessionStore, useValue: taskSessionStore },
       ],
     });
     store = TestBed.inject(WatchTimeStore);
@@ -74,5 +86,23 @@ describe('WatchTimeStore', () => {
     mockApollo.mutate.mockReturnValue(of({ data: { consumeWatchTime: 550 } }));
     await store.consumeWatchTime(10);
     expect(store.balanceSeconds()).toBe(550);
+  });
+
+  it('consumeWatchTime picks up a task started elsewhere when the server locks rewards', async () => {
+    mockApollo.mutate.mockReturnValue(
+      throwError(
+        () => new Error('Rewards are locked while a task is running.'),
+      ),
+    );
+    await store.consumeWatchTime(10);
+    expect(taskSessionStore.loadActive).toHaveBeenCalled();
+  });
+
+  it('consumeWatchTime ignores other failures', async () => {
+    mockApollo.mutate.mockReturnValue(
+      throwError(() => new Error('network down')),
+    );
+    await store.consumeWatchTime(10);
+    expect(taskSessionStore.loadActive).not.toHaveBeenCalled();
   });
 });

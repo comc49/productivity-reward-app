@@ -12,38 +12,28 @@ import { CurrentUser } from '../auth/current-user.decorator';
 export class TasksResolver {
   constructor(private readonly tasksService: TasksService) {}
 
-  @Query(() => [Task], { description: 'List all tasks for the authenticated user' })
+  @Query(() => [Task], {
+    description: 'List all tasks for the authenticated user',
+  })
   tasks(@CurrentUser() user: User) {
     return this.tasksService.findAll(user.id);
   }
 
   @Query(() => Task, { description: 'Get a single task by ID' })
-  task(
-    @Args('id', { type: () => ID }) id: string,
-    @CurrentUser() user: User,
-  ) {
+  task(@Args('id', { type: () => ID }) id: string, @CurrentUser() user: User) {
     return this.tasksService.findOne(id, user.id);
   }
 
-  @Query(() => Int, { description: 'Get the coin balance for the authenticated user' })
+  @Query(() => Int, {
+    description: 'Get the coin balance for the authenticated user',
+  })
   coinBalance(@CurrentUser() user: User) {
     return this.tasksService.getBalance(user.id);
   }
 
   @Mutation(() => Task, { description: 'Create a new task' })
-  createTask(
-    @Args('input') input: CreateTaskInput,
-    @CurrentUser() user: User,
-  ) {
+  createTask(@Args('input') input: CreateTaskInput, @CurrentUser() user: User) {
     return this.tasksService.create(input, user.id);
-  }
-
-  @Mutation(() => Task, { description: 'Mark a task as completed and earn its coin reward' })
-  completeTask(
-    @Args('id', { type: () => ID }) id: string,
-    @CurrentUser() user: User,
-  ) {
-    return this.tasksService.completeTask(id, user.id);
   }
 
   @Mutation(() => Task, { description: 'Delete a task' })

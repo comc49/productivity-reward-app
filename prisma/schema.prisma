@@ -18,6 +18,7 @@ model User {
   dailyTasks    DailyTask[]
   wallet        Wallet?
   subscriptions Subscription[]
+  taskSession   TaskSession?
 }
 
 model Task {
@@ -30,6 +31,7 @@ model Task {
   createdAt   DateTime @default(now())
   userId      String
   user        User     @relation(fields: [userId], references: [id])
+  sessions    TaskSession[]
 
   @@index([userId, order])
 }
@@ -42,6 +44,24 @@ model DailyTask {
   createdAt         DateTime @default(now())
   userId            String
   user              User     @relation(fields: [userId], references: [id])
+  sessions          TaskSession[]
+}
+
+/// The one task a user is currently working on. `userId` is unique, so the
+/// database itself allows at most one running task per user. Coins are paid
+/// out (and the row deleted) only once `endsAt` has passed.
+model TaskSession {
+  id          String     @id @default(uuid())
+  userId      String     @unique
+  user        User       @relation(fields: [userId], references: [id])
+  taskId      String?
+  task        Task?      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  dailyTaskId String?
+  dailyTask   DailyTask? @relation(fields: [dailyTaskId], references: [id], onDelete: Cascade)
+  /// Coin reward captured at start; also the timer length in minutes.
+  coins       Int
+  startedAt   DateTime   @default(now())
+  endsAt      DateTime
 }
 
 model Reward {

@@ -22,19 +22,20 @@ const taskAt = (id: string, order: number) => ({
 });
 
 const makeMockApollo = (overrides?: object) => ({
-  query: vi.fn().mockReturnValue(
-    of({ data: { tasks: [mockTask], coinBalance: 50 } }),
-  ),
-  mutate: vi.fn().mockReturnValue(
-    of({ data: { completeTask: { id: 't1', isCompleted: true, coinReward: 15 } } }),
-  ),
+  query: vi
+    .fn()
+    .mockReturnValue(of({ data: { tasks: [mockTask], coinBalance: 50 } })),
+  mutate: vi.fn().mockReturnValue(of({ data: { deleteTask: { id: 't1' } } })),
   ...overrides,
 });
 
 describe('TasksStore', () => {
   let store: InstanceType<typeof TasksStore>;
   let mockApollo: ReturnType<typeof makeMockApollo>;
-  let walletStore: { setBalance: ReturnType<typeof vi.fn>; addCoins: ReturnType<typeof vi.fn> };
+  let walletStore: {
+    setBalance: ReturnType<typeof vi.fn>;
+    addCoins: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     mockApollo = makeMockApollo();
@@ -74,31 +75,22 @@ describe('TasksStore', () => {
     });
 
     it('sets error when query fails', async () => {
-      mockApollo.query.mockReturnValue(throwError(() => new Error('network error')));
+      mockApollo.query.mockReturnValue(
+        throwError(() => new Error('network error')),
+      );
       await store.loadTasks();
       expect(store.error()).toBe('Failed to load tasks');
     });
   });
 
-  describe('completeTask', () => {
+  describe('markCompleted', () => {
     beforeEach(() => store.loadTasks());
 
-    it('optimistically marks task completed', async () => {
-      const promise = store.completeTask('t1');
+    it('marks the task completed once the server has paid out', () => {
+      store.markCompleted('t1');
       expect(store.tasks()[0].isCompleted).toBe(true);
-      await promise;
-    });
-
-    it('adds coins to wallet on success', async () => {
-      await store.completeTask('t1');
-      expect(walletStore.addCoins).toHaveBeenCalledWith(15);
-    });
-
-    it('rolls back optimistic update on failure', async () => {
-      mockApollo.mutate.mockReturnValue(throwError(() => new Error('server error')));
-      await store.completeTask('t1');
-      expect(store.tasks()[0].isCompleted).toBe(false);
-      expect(store.error()).toBe('Failed to complete task');
+      expect(store.completedTasks()).toHaveLength(1);
+      expect(store.pendingTasks()).toHaveLength(0);
     });
   });
 
