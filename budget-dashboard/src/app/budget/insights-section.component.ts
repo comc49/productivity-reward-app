@@ -1,8 +1,15 @@
 import { Component, input, computed } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import {
+  BaseChartDirective,
+  provideCharts,
+  withDefaultRegisterables,
+} from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
-import { SubscriptionItem, SubscriptionCategory } from './data-access/subscriptions.graphql';
+import {
+  SubscriptionItem,
+  SubscriptionCategory,
+} from './data-access/subscriptions.graphql';
 
 const CATEGORY_LABELS: Record<SubscriptionCategory, string> = {
   ENTERTAINMENT: 'Entertainment',
@@ -14,16 +21,21 @@ const CATEGORY_LABELS: Record<SubscriptionCategory, string> = {
 };
 
 const CATEGORY_ORDER: SubscriptionCategory[] = [
-  'ENTERTAINMENT', 'PRODUCTIVITY', 'HEALTH', 'FINANCE', 'EDUCATION', 'OTHER',
+  'ENTERTAINMENT',
+  'PRODUCTIVITY',
+  'HEALTH',
+  'FINANCE',
+  'EDUCATION',
+  'OTHER',
 ];
 
 const CHART_COLORS = [
-  'rgba(139,92,246,0.8)',   // purple  — ENTERTAINMENT
-  'rgba(99,102,241,0.8)',   // indigo  — PRODUCTIVITY
-  'rgba(34,197,94,0.8)',    // green   — HEALTH
-  'rgba(234,179,8,0.8)',    // yellow  — FINANCE
-  'rgba(59,130,246,0.8)',   // blue    — EDUCATION
-  'rgba(156,163,175,0.8)',  // gray    — OTHER
+  'rgba(139,92,246,0.8)', // purple  — ENTERTAINMENT
+  'rgba(99,102,241,0.8)', // indigo  — PRODUCTIVITY
+  'rgba(34,197,94,0.8)', // green   — HEALTH
+  'rgba(234,179,8,0.8)', // yellow  — FINANCE
+  'rgba(59,130,246,0.8)', // blue    — EDUCATION
+  'rgba(156,163,175,0.8)', // gray    — OTHER
 ];
 
 function monthlyOf(sub: SubscriptionItem): number {
@@ -44,9 +56,17 @@ function monthlyOf(sub: SubscriptionItem): number {
       <!-- Stat Cards -->
       <div class="grid grid-cols-3 gap-4 mb-8">
         @for (card of statCards(); track card.label) {
-          <div class="bg-white rounded-2xl border border-gray-200 shadow-sm px-5 py-4">
-            <p class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">{{ card.label }}</p>
-            <p class="text-xl font-bold text-gray-900">\${{ card.value | number:'1.2-2' }}</p>
+          <div
+            class="bg-white rounded-2xl border border-gray-200 shadow-sm px-5 py-4"
+          >
+            <p
+              class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1"
+            >
+              {{ card.label }}
+            </p>
+            <p class="text-xl font-bold text-gray-900">
+              \${{ card.value | number: '1.2-2' }}
+            </p>
           </div>
         }
       </div>
@@ -54,43 +74,59 @@ function monthlyOf(sub: SubscriptionItem): number {
       <!-- Charts -->
       @if (hasSubscriptions()) {
         <div class="space-y-6">
-
           <!-- Bar: spend by category -->
-          <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-            <h3 class="text-sm font-semibold text-gray-700 mb-4">Monthly Spend by Category</h3>
+          <div
+            class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5"
+          >
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">
+              Monthly Spend by Category
+            </h3>
             <div class="h-52">
-              <canvas baseChart
+              <canvas
+                baseChart
                 [data]="barData()"
                 [options]="barOptions"
-                type="bar">
+                type="bar"
+              >
               </canvas>
             </div>
           </div>
 
           <!-- Pie: proportion by category -->
-          <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-            <h3 class="text-sm font-semibold text-gray-700 mb-4">Spend Proportion by Category</h3>
+          <div
+            class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5"
+          >
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">
+              Spend Proportion by Category
+            </h3>
             <div class="h-64 flex justify-center">
-              <canvas baseChart
+              <canvas
+                baseChart
                 [data]="pieData()"
                 [options]="pieOptions"
-                type="doughnut">
+                type="doughnut"
+              >
               </canvas>
             </div>
           </div>
 
           <!-- Line: 12-month projection -->
-          <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-            <h3 class="text-sm font-semibold text-gray-700 mb-4">12-Month Cumulative Projection</h3>
+          <div
+            class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5"
+          >
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">
+              12-Month Cumulative Projection
+            </h3>
             <div class="h-52">
-              <canvas baseChart
+              <canvas
+                baseChart
                 [data]="lineData()"
                 [options]="lineOptions"
-                type="line">
+                type="line"
+              >
               </canvas>
             </div>
           </div>
-
         </div>
       }
     </div>
@@ -125,29 +161,37 @@ export class InsightsSectionComponent {
 
   readonly barData = computed<ChartData<'bar'>>(() => {
     const map = this.spendByCategory();
-    const active = CATEGORY_ORDER.filter(c => (map.get(c) ?? 0) > 0);
+    const active = CATEGORY_ORDER.filter((c) => (map.get(c) ?? 0) > 0);
     return {
-      labels: active.map(c => CATEGORY_LABELS[c]),
-      datasets: [{
-        label: 'Monthly (\$)',
-        data: active.map(c => map.get(c) ?? 0),
-        backgroundColor: active.map(c => CHART_COLORS[CATEGORY_ORDER.indexOf(c)]),
-        borderRadius: 6,
-        borderSkipped: false,
-      }],
+      labels: active.map((c) => CATEGORY_LABELS[c]),
+      datasets: [
+        {
+          label: 'Monthly (\$)',
+          data: active.map((c) => map.get(c) ?? 0),
+          backgroundColor: active.map(
+            (c) => CHART_COLORS[CATEGORY_ORDER.indexOf(c)],
+          ),
+          borderRadius: 6,
+          borderSkipped: false,
+        },
+      ],
     };
   });
 
   readonly pieData = computed<ChartData<'doughnut'>>(() => {
     const map = this.spendByCategory();
-    const active = CATEGORY_ORDER.filter(c => (map.get(c) ?? 0) > 0);
+    const active = CATEGORY_ORDER.filter((c) => (map.get(c) ?? 0) > 0);
     return {
-      labels: active.map(c => CATEGORY_LABELS[c]),
-      datasets: [{
-        data: active.map(c => map.get(c) ?? 0),
-        backgroundColor: active.map(c => CHART_COLORS[CATEGORY_ORDER.indexOf(c)]),
-        hoverOffset: 8,
-      }],
+      labels: active.map((c) => CATEGORY_LABELS[c]),
+      datasets: [
+        {
+          data: active.map((c) => map.get(c) ?? 0),
+          backgroundColor: active.map(
+            (c) => CHART_COLORS[CATEGORY_ORDER.indexOf(c)],
+          ),
+          hoverOffset: 8,
+        },
+      ],
     };
   });
 
@@ -158,21 +202,25 @@ export class InsightsSectionComponent {
     const data: number[] = [];
     for (let i = 1; i <= 12; i++) {
       const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-      labels.push(d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+      labels.push(
+        d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+      );
       data.push(parseFloat((monthly * i).toFixed(2)));
     }
     return {
       labels,
-      datasets: [{
-        label: 'Cumulative Spend (\$)',
-        data,
-        borderColor: 'rgba(99,102,241,1)',
-        backgroundColor: 'rgba(99,102,241,0.1)',
-        fill: true,
-        tension: 0.3,
-        pointRadius: 4,
-        pointBackgroundColor: 'rgba(99,102,241,1)',
-      }],
+      datasets: [
+        {
+          label: 'Cumulative Spend (\$)',
+          data,
+          borderColor: 'rgba(99,102,241,1)',
+          backgroundColor: 'rgba(99,102,241,0.1)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4,
+          pointBackgroundColor: 'rgba(99,102,241,1)',
+        },
+      ],
     };
   });
 
@@ -181,7 +229,7 @@ export class InsightsSectionComponent {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { beginAtZero: true, ticks: { callback: v => `\$${v}` } },
+      y: { beginAtZero: true, ticks: { callback: (v) => `\$${v}` } },
       x: { grid: { display: false } },
     },
   };
@@ -191,7 +239,11 @@ export class InsightsSectionComponent {
     maintainAspectRatio: false,
     plugins: {
       legend: { position: 'right' },
-      tooltip: { callbacks: { label: ctx => ` \$${(ctx.raw as number).toFixed(2)}/mo` } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => ` \$${(ctx.raw as number).toFixed(2)}/mo`,
+        },
+      },
     },
     cutout: '60%',
   };
@@ -201,7 +253,7 @@ export class InsightsSectionComponent {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { beginAtZero: true, ticks: { callback: v => `\$${v}` } },
+      y: { beginAtZero: true, ticks: { callback: (v) => `\$${v}` } },
       x: { grid: { display: false } },
     },
   };
