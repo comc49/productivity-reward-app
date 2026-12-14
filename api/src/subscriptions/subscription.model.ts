@@ -1,4 +1,10 @@
-import { Field, Float, ID, ObjectType, registerEnumType } from '@nestjs/graphql';
+import {
+  Field,
+  Float,
+  ID,
+  ObjectType,
+  registerEnumType,
+} from '@nestjs/graphql';
 import type { SubscriptionCategory, UsageRating } from '@prisma/client';
 
 export const SubscriptionCategoryEnum = {
@@ -22,32 +28,32 @@ registerEnumType(UsageRatingEnum, { name: 'UsageRating' });
 @ObjectType('Subscription')
 export class SubscriptionItem {
   @Field(() => ID)
-  id: string;
+  id!: string;
 
   @Field()
-  name: string;
+  name!: string;
 
   @Field()
-  company: string;
+  company!: string;
 
   @Field(() => SubscriptionCategoryEnum)
-  category: SubscriptionCategory;
+  category!: SubscriptionCategory;
 
   @Field(() => Float, { nullable: true })
-  costPerMonth?: number;
+  costPerMonth?: number | null;
 
   @Field(() => Float, { nullable: true })
-  costPerYear?: number;
+  costPerYear?: number | null;
 
   @Field()
-  renewsAt: Date;
+  renewsAt!: Date;
 
   @Field(() => UsageRatingEnum)
-  usageRating: UsageRating;
+  usageRating!: UsageRating;
 
   @Field()
-  createdAt: Date;
+  createdAt!: Date;
 
   @Field()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

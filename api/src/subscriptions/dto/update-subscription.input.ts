@@ -1,11 +1,14 @@
 import { Field, Float, ID, InputType } from '@nestjs/graphql';
 import type { SubscriptionCategory, UsageRating } from '@prisma/client';
-import { SubscriptionCategoryEnum, UsageRatingEnum } from '../subscription.model';
+import {
+  SubscriptionCategoryEnum,
+  UsageRatingEnum,
+} from '../subscription.model';
 
 @InputType()
 export class UpdateSubscriptionInput {
   @Field(() => ID)
-  id: string;
+  id!: string;
 
   @Field({ nullable: true })
   name?: string;
