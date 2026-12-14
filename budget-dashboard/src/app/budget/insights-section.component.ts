@@ -166,7 +166,7 @@ export class InsightsSectionComponent {
       labels: active.map((c) => CATEGORY_LABELS[c]),
       datasets: [
         {
-          label: 'Monthly (\$)',
+          label: 'Monthly ($)',
           data: active.map((c) => map.get(c) ?? 0),
           backgroundColor: active.map(
             (c) => CHART_COLORS[CATEGORY_ORDER.indexOf(c)],
@@ -211,7 +211,7 @@ export class InsightsSectionComponent {
       labels,
       datasets: [
         {
-          label: 'Cumulative Spend (\$)',
+          label: 'Cumulative Spend ($)',
           data,
           borderColor: 'rgba(99,102,241,1)',
           backgroundColor: 'rgba(99,102,241,0.1)',
@@ -229,7 +229,7 @@ export class InsightsSectionComponent {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { beginAtZero: true, ticks: { callback: (v) => `\$${v}` } },
+      y: { beginAtZero: true, ticks: { callback: (v) => `$${v}` } },
       x: { grid: { display: false } },
     },
   };
@@ -240,9 +240,7 @@ export class InsightsSectionComponent {
     plugins: {
       legend: { position: 'right' },
       tooltip: {
-        callbacks: {
-          label: (ctx) => ` \$${(ctx.raw as number).toFixed(2)}/mo`,
-        },
+        callbacks: { label: (ctx) => ` $${(ctx.raw as number).toFixed(2)}/mo` },
       },
     },
     cutout: '60%',
@@ -253,7 +251,7 @@ export class InsightsSectionComponent {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      y: { beginAtZero: true, ticks: { callback: (v) => `\$${v}` } },
+      y: { beginAtZero: true, ticks: { callback: (v) => `$${v}` } },
       x: { grid: { display: false } },
     },
   };

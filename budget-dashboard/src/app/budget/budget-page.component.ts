@@ -79,10 +79,13 @@ const USAGE_LABELS: Record<UsageRating, string> = {
           <form (ngSubmit)="onSubmit()" #f="ngForm" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1"
+                <label
+                  for="add-sub-name"
+                  class="block text-sm font-medium text-gray-700 mb-1"
                   >Name</label
                 >
                 <input
+                  id="add-sub-name"
                   type="text"
                   name="name"
                   [(ngModel)]="form().name"
@@ -93,10 +96,13 @@ const USAGE_LABELS: Record<UsageRating, string> = {
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1"
+                <label
+                  for="add-sub-company"
+                  class="block text-sm font-medium text-gray-700 mb-1"
                   >Company</label
                 >
                 <input
+                  id="add-sub-company"
                   type="text"
                   name="company"
                   [(ngModel)]="form().company"
@@ -109,10 +115,13 @@ const USAGE_LABELS: Record<UsageRating, string> = {
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1"
+              <label
+                for="add-sub-category"
+                class="block text-sm font-medium text-gray-700 mb-1"
                 >Category</label
               >
               <select
+                id="add-sub-category"
                 name="category"
                 [(ngModel)]="form().category"
                 (ngModelChange)="patchForm({ category: $event })"
@@ -127,11 +136,14 @@ const USAGE_LABELS: Record<UsageRating, string> = {
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1"
+              <label
+                for="add-sub-cost"
+                class="block text-sm font-medium text-gray-700 mb-1"
                 >Cost</label
               >
               <div class="flex gap-2">
                 <input
+                  id="add-sub-cost"
                   type="number"
                   name="cost"
                   [(ngModel)]="form().cost"
@@ -171,10 +183,13 @@ const USAGE_LABELS: Record<UsageRating, string> = {
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1"
+              <label
+                for="add-sub-renews-at"
+                class="block text-sm font-medium text-gray-700 mb-1"
                 >Renewal Date</label
               >
               <input
+                id="add-sub-renews-at"
                 type="date"
                 name="renewsAt"
                 [(ngModel)]="form().renewsAt"
@@ -226,10 +241,12 @@ const USAGE_LABELS: Record<UsageRating, string> = {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label
+                          for="edit-sub-name"
                           class="block text-xs font-medium text-gray-600 mb-1"
                           >Name</label
                         >
                         <input
+                          id="edit-sub-name"
                           type="text"
                           [ngModel]="editForm()?.name"
                           (ngModelChange)="patchEditForm({ name: $event })"
@@ -239,10 +256,12 @@ const USAGE_LABELS: Record<UsageRating, string> = {
                       </div>
                       <div>
                         <label
+                          for="edit-sub-company"
                           class="block text-xs font-medium text-gray-600 mb-1"
                           >Company</label
                         >
                         <input
+                          id="edit-sub-company"
                           type="text"
                           [ngModel]="editForm()?.company"
                           (ngModelChange)="patchEditForm({ company: $event })"
@@ -254,10 +273,12 @@ const USAGE_LABELS: Record<UsageRating, string> = {
 
                     <div>
                       <label
+                        for="edit-sub-category"
                         class="block text-xs font-medium text-gray-600 mb-1"
                         >Category</label
                       >
                       <select
+                        id="edit-sub-category"
                         [ngModel]="editForm()?.category"
                         (ngModelChange)="patchEditForm({ category: $event })"
                         [ngModelOptions]="{ standalone: true }"
@@ -271,11 +292,13 @@ const USAGE_LABELS: Record<UsageRating, string> = {
 
                     <div>
                       <label
+                        for="edit-sub-cost"
                         class="block text-xs font-medium text-gray-600 mb-1"
                         >Cost</label
                       >
                       <div class="flex gap-2">
                         <input
+                          id="edit-sub-cost"
                           type="number"
                           [ngModel]="editForm()?.cost"
                           (ngModelChange)="patchEditForm({ cost: $event })"
@@ -315,10 +338,12 @@ const USAGE_LABELS: Record<UsageRating, string> = {
 
                     <div>
                       <label
+                        for="edit-sub-renews-at"
                         class="block text-xs font-medium text-gray-600 mb-1"
                         >Renewal Date</label
                       >
                       <input
+                        id="edit-sub-renews-at"
                         type="date"
                         [ngModel]="editForm()?.renewsAt"
                         (ngModelChange)="patchEditForm({ renewsAt: $event })"
