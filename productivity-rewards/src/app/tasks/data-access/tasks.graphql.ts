@@ -7,7 +7,10 @@ export interface GetTasksResult {
   coinBalance: number;
 }
 
-export const GET_TASKS: TypedDocumentNode<GetTasksResult, Record<string, never>> = gql`
+export const GET_TASKS: TypedDocumentNode<
+  GetTasksResult,
+  Record<string, never>
+> = gql`
   query GetTasksAndBalance {
     tasks {
       id
@@ -21,31 +24,18 @@ export const GET_TASKS: TypedDocumentNode<GetTasksResult, Record<string, never>>
   }
 `;
 
-export interface CompleteTaskResult {
-  completeTask: Pick<Task, 'id' | 'isCompleted' | 'coinReward'>;
-}
-
-export const COMPLETE_TASK: TypedDocumentNode<CompleteTaskResult, { id: string }> = gql`
-  mutation CompleteTask($id: ID!) {
-    completeTask(id: $id) {
-      id
-      isCompleted
-      coinReward
-    }
-  }
-`;
-
 export interface DeleteTaskResult {
   deleteTask: Pick<Task, 'id'>;
 }
 
-export const DELETE_TASK: TypedDocumentNode<DeleteTaskResult, { id: string }> = gql`
-  mutation DeleteTask($id: ID!) {
-    deleteTask(id: $id) {
-      id
+export const DELETE_TASK: TypedDocumentNode<DeleteTaskResult, { id: string }> =
+  gql`
+    mutation DeleteTask($id: ID!) {
+      deleteTask(id: $id) {
+        id
+      }
     }
-  }
-`;
+  `;
 
 export interface CreateTaskResult {
   createTask: Task;

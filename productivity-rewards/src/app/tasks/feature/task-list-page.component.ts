@@ -4,13 +4,16 @@ import { CdkDragDrop, CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TasksStore } from '../data-access/tasks.store';
 import { DailyTasksStore } from '../data-access/daily-tasks.store';
-import { WalletStore } from '../../wallet';
+import { WalletStore } from '../../wallet/data-access/wallet.store';
+import { TaskSessionStore } from '../data-access/task-session.store';
+import { ActiveTaskBannerComponent } from '../ui/active-task-banner.component';
 import { TaskItemComponent } from '../ui/task-item.component';
 import { AddTaskFormComponent } from '../ui/add-task-form.component';
 import { DailyTaskItemComponent } from '../ui/daily-task-item.component';
 import { AddDailyTaskFormComponent } from '../ui/add-daily-task-form.component';
 import { CreateTaskInput } from '../models/task.model';
 import { CreateDailyTaskInput } from '../models/daily-task.model';
+import { TaskKind } from '../models/task-session.model';
 import { AuthService } from '../../auth/auth.service';
 import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
 
@@ -23,6 +26,7 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
     AddTaskFormComponent,
     DailyTaskItemComponent,
     AddDailyTaskFormComponent,
+    ActiveTaskBannerComponent,
     RouterLink,
     CdkDropList,
     CdkDrag,
@@ -134,6 +138,26 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
 
         <!-- ── Main Content ──────────────────────────────────────────── -->
         <main class="mx-auto max-w-2xl space-y-8 px-4 py-8" id="main-content">
+          <!-- Running task countdown -->
+          @if (taskSessionStore.session(); as session) {
+            <app-active-task-banner
+              [session]="session"
+              [remainingLabel]="taskSessionStore.remainingLabel()"
+              [progress]="taskSessionStore.progress()"
+              [isDone]="!taskSessionStore.isRunning()"
+              [isBusy]="taskSessionStore.isBusy()"
+              [error]="taskSessionStore.error()"
+              (giveUp)="onCancelActiveTask()"
+            />
+          } @else if (taskSessionStore.error()) {
+            <div
+              class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              role="alert"
+            >
+              {{ taskSessionStore.error() }}
+            </div>
+          }
+
           <!-- Add Task Section -->
           <section aria-labelledby="add-task-heading">
             <h2
@@ -206,7 +230,12 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                   <li>
                     <app-daily-task-item
                       [task]="task"
-                      (complete)="onCompleteDailyTask($event)"
+                      [isActive]="isActive('DAILY_TASK', task.id)"
+                      [startDisabled]="
+                        taskSessionStore.hasSession() ||
+                        taskSessionStore.isBusy()
+                      "
+                      (startTask)="onStartTask('DAILY_TASK', $event)"
                       (delete)="onDeleteDailyTask($event)"
                     />
                   </li>
@@ -302,7 +331,12 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                   <li cdkDrag class="cursor-move">
                     <app-task-item
                       [task]="task"
-                      (complete)="onCompleteTask($event)"
+                      [isActive]="isActive('TASK', task.id)"
+                      [startDisabled]="
+                        taskSessionStore.hasSession() ||
+                        taskSessionStore.isBusy()
+                      "
+                      (startTask)="onStartTask('TASK', $event)"
                       (delete)="onDeleteTask($event)"
                     />
                   </li>
@@ -319,6 +353,7 @@ export class TaskListPageComponent implements OnInit {
   protected readonly tasksStore = inject(TasksStore);
   protected readonly dailyTasksStore = inject(DailyTasksStore);
   protected readonly walletStore = inject(WalletStore);
+  protected readonly taskSessionStore = inject(TaskSessionStore);
   protected readonly watchTimeStore = inject(WatchTimeStore);
   protected readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -336,14 +371,26 @@ export class TaskListPageComponent implements OnInit {
     this.tasksStore.loadTasks();
     this.dailyTasksStore.loadDailyTasks();
     this.watchTimeStore.loadBalance();
+    this.taskSessionStore.loadActive();
+  }
+
+  protected isActive(kind: TaskKind, id: string): boolean {
+    const session = this.taskSessionStore.session();
+    return session?.kind === kind && session.taskId === id;
+  }
+
+  onStartTask(kind: TaskKind, id: string): void {
+    this.taskSessionStore.start(kind, id);
+  }
+
+  onCancelActiveTask(): void {
+    if (confirm('Give up on this task? You will not earn any coins for it.')) {
+      this.taskSessionStore.cancel();
+    }
   }
 
   onCreateTask(input: CreateTaskInput): void {
     this.tasksStore.createTask(input);
-  }
-
-  onCompleteTask(id: string): void {
-    this.tasksStore.completeTask(id);
   }
 
   onDeleteTask(id: string): void {
@@ -356,10 +403,6 @@ export class TaskListPageComponent implements OnInit {
 
   onCreateDailyTask(input: CreateDailyTaskInput): void {
     this.dailyTasksStore.createTask(input);
-  }
-
-  onCompleteDailyTask(id: string): void {
-    this.dailyTasksStore.completeTask(id);
   }
 
   onDeleteDailyTask(id: string): void {

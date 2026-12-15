@@ -1,13 +1,12 @@
 import 'reflect-metadata';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Test } from '@nestjs/testing';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { DailyTasksService } from './daily-tasks.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 const USER_ID = 'user-1';
 const TODAY = new Date().toISOString().slice(0, 10);
-const YESTERDAY = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 
 const mockTask = {
   id: 'dt-1',
@@ -23,13 +22,19 @@ const makePrisma = () => ({
     findMany: vi.fn().mockResolvedValue([mockTask]),
     findFirst: vi.fn().mockResolvedValue(mockTask),
     create: vi.fn().mockResolvedValue(mockTask),
-    update: vi.fn().mockResolvedValue({ ...mockTask, lastCompletedDate: TODAY }),
+    update: vi
+      .fn()
+      .mockResolvedValue({ ...mockTask, lastCompletedDate: TODAY }),
     delete: vi.fn().mockResolvedValue(mockTask),
   },
   wallet: {
-    upsert: vi.fn().mockResolvedValue({ id: 'w1', userId: USER_ID, balance: 50 }),
+    upsert: vi
+      .fn()
+      .mockResolvedValue({ id: 'w1', userId: USER_ID, balance: 50 }),
   },
-  $transaction: vi.fn().mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops)),
+  $transaction: vi
+    .fn()
+    .mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops)),
 });
 
 describe('DailyTasksService', () => {
@@ -60,54 +65,29 @@ describe('DailyTasksService', () => {
 
   describe('create', () => {
     it('creates a daily task with the userId attached', async () => {
-      await service.create({ title: 'Morning workout', coinReward: 10 }, USER_ID);
+      await service.create(
+        { title: 'Morning workout', coinReward: 10 },
+        USER_ID,
+      );
       expect(prisma.dailyTask.create).toHaveBeenCalledWith({
         data: { title: 'Morning workout', coinReward: 10, userId: USER_ID },
       });
     });
   });
 
-  describe('completeToday', () => {
-    it('sets lastCompletedDate to today and credits coins in a transaction', async () => {
-      await service.completeToday('dt-1', USER_ID);
-      expect(prisma.$transaction).toHaveBeenCalled();
-      expect(prisma.dailyTask.update).toHaveBeenCalledWith({
-        where: { id: 'dt-1' },
-        data: { lastCompletedDate: TODAY },
-      });
-      expect(prisma.wallet.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { userId: USER_ID },
-          update: { balance: { increment: mockTask.coinReward } },
-        }),
-      );
-    });
-
-    it('allows completing a task that was last completed yesterday', async () => {
-      prisma.dailyTask.findFirst.mockResolvedValue({ ...mockTask, lastCompletedDate: YESTERDAY });
-      await expect(service.completeToday('dt-1', USER_ID)).resolves.not.toThrow();
-    });
-
-    it('throws BadRequestException when already completed today', async () => {
-      prisma.dailyTask.findFirst.mockResolvedValue({ ...mockTask, lastCompletedDate: TODAY });
-      await expect(service.completeToday('dt-1', USER_ID)).rejects.toThrow(BadRequestException);
-    });
-
-    it('throws NotFoundException when task does not belong to user', async () => {
-      prisma.dailyTask.findFirst.mockResolvedValue(null);
-      await expect(service.completeToday('dt-1', USER_ID)).rejects.toThrow(NotFoundException);
-    });
-  });
-
   describe('delete', () => {
     it('deletes the task', async () => {
       await service.delete('dt-1', USER_ID);
-      expect(prisma.dailyTask.delete).toHaveBeenCalledWith({ where: { id: 'dt-1' } });
+      expect(prisma.dailyTask.delete).toHaveBeenCalledWith({
+        where: { id: 'dt-1' },
+      });
     });
 
     it('throws NotFoundException when task does not belong to user', async () => {
       prisma.dailyTask.findFirst.mockResolvedValue(null);
-      await expect(service.delete('dt-1', USER_ID)).rejects.toThrow(NotFoundException);
+      await expect(service.delete('dt-1', USER_ID)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });

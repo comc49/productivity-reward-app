@@ -26,14 +26,6 @@ export class DailyTasksResolver {
   }
 
   @Mutation(() => DailyTask)
-  completeDailyTask(
-    @Args('id', { type: () => ID }) id: string,
-    @CurrentUser() user: User,
-  ) {
-    return this.dailyTasksService.completeToday(id, user.id);
-  }
-
-  @Mutation(() => DailyTask)
   deleteDailyTask(
     @Args('id', { type: () => ID }) id: string,
     @CurrentUser() user: User,

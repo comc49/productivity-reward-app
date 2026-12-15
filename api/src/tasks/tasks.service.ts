@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskInput } from './dto/create-task.input';
 import { Task } from '@prisma/client';
@@ -27,7 +31,9 @@ export class TasksService {
       select: { order: true },
     });
     const nextOrder = first ? first.order - 1 : 1;
-    return this.prisma.task.create({ data: { ...input, userId, order: nextOrder } });
+    return this.prisma.task.create({
+      data: { ...input, userId, order: nextOrder },
+    });
   }
 
   async reorderTasks(orderedIds: string[], userId: string): Promise<Task[]> {
@@ -38,7 +44,9 @@ export class TasksService {
       select: { id: true },
     });
     if (owned.length !== orderedIds.length) {
-      throw new BadRequestException('One or more tasks do not belong to this user');
+      throw new BadRequestException(
+        'One or more tasks do not belong to this user',
+      );
     }
 
     await this.prisma.$transaction(
@@ -50,22 +58,6 @@ export class TasksService {
       ),
     );
     return this.findAll(userId);
-  }
-
-  async completeTask(id: string, userId: string): Promise<Task> {
-    const task = await this.findOne(id, userId);
-    if (task.isCompleted) {
-      throw new BadRequestException(`Task "${task.title}" is already completed`);
-    }
-    const [updatedTask] = await this.prisma.$transaction([
-      this.prisma.task.update({ where: { id }, data: { isCompleted: true } }),
-      this.prisma.wallet.upsert({
-        where: { userId },
-        update: { balance: { increment: task.coinReward } },
-        create: { userId, balance: task.coinReward },
-      }),
-    ]);
-    return updatedTask;
   }
 
   async deleteTask(id: string, userId: string): Promise<Task> {

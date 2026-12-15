@@ -26,10 +26,14 @@ const makePrisma = () => ({
     update: vi.fn().mockResolvedValue({ ...mockTask, isCompleted: true }),
   },
   wallet: {
-    upsert: vi.fn().mockResolvedValue({ id: 'w1', userId: USER_ID, balance: 50 }),
+    upsert: vi
+      .fn()
+      .mockResolvedValue({ id: 'w1', userId: USER_ID, balance: 50 }),
     update: vi.fn().mockResolvedValue({ balance: 40 }),
   },
-  $transaction: vi.fn().mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops)),
+  $transaction: vi
+    .fn()
+    .mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops)),
 });
 
 describe('TasksService', () => {
@@ -39,10 +43,7 @@ describe('TasksService', () => {
   beforeEach(async () => {
     prisma = makePrisma();
     const module = await Test.createTestingModule({
-      providers: [
-        TasksService,
-        { provide: PrismaService, useValue: prisma },
-      ],
+      providers: [TasksService, { provide: PrismaService, useValue: prisma }],
     }).compile();
     service = module.get(TasksService);
   });
@@ -66,7 +67,9 @@ describe('TasksService', () => {
 
     it('throws NotFoundException when task does not belong to user', async () => {
       prisma.task.findFirst.mockResolvedValue(null);
-      await expect(service.findOne('missing', USER_ID)).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('missing', USER_ID)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -135,18 +138,6 @@ describe('TasksService', () => {
     });
   });
 
-  describe('completeTask', () => {
-    it('marks task complete and credits coins in a transaction', async () => {
-      await service.completeTask('task-1', USER_ID);
-      expect(prisma.$transaction).toHaveBeenCalled();
-    });
-
-    it('throws BadRequestException when task is already completed', async () => {
-      prisma.task.findFirst.mockResolvedValue({ ...mockTask, isCompleted: true });
-      await expect(service.completeTask('task-1', USER_ID)).rejects.toThrow(BadRequestException);
-    });
-  });
-
   describe('getBalance', () => {
     it('returns wallet balance for the user', async () => {
       const balance = await service.getBalance(USER_ID);
@@ -165,7 +156,9 @@ describe('TasksService', () => {
 
     it('throws BadRequestException when balance is insufficient', async () => {
       prisma.wallet.upsert.mockResolvedValue({ balance: 5 });
-      await expect(service.spendCoins(10, USER_ID)).rejects.toThrow(BadRequestException);
+      await expect(service.spendCoins(10, USER_ID)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 });

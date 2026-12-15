@@ -11,6 +11,7 @@ import { WatchTimeModule } from '../watch-time/watch-time.module';
 import { NewsTimeModule } from '../news-time/news-time.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { DailyTasksModule } from '../daily-tasks/daily-tasks.module';
+import { TaskSessionsModule } from '../task-sessions/task-sessions.module';
 import { JobPostingsModule } from '../job-postings/job-postings.module';
 
 @Module({
@@ -29,6 +30,7 @@ import { JobPostingsModule } from '../job-postings/job-postings.module';
     NewsTimeModule,
     SubscriptionsModule,
     DailyTasksModule,
+    TaskSessionsModule,
     JobPostingsModule,
   ],
 })

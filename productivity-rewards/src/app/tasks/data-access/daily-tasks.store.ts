@@ -9,9 +9,7 @@ import {
   withState,
 } from '@ngrx/signals';
 import { CreateDailyTaskInput, DailyTask } from '../models/daily-task.model';
-import { WalletStore } from '../../wallet';
 import {
-  COMPLETE_DAILY_TASK,
   CREATE_DAILY_TASK,
   DELETE_DAILY_TASK,
   GET_DAILY_TASKS,
@@ -41,71 +39,64 @@ export const DailyTasksStore = signalStore(
       }));
     }),
   })),
-  withMethods(
-    (store, apollo = inject(Apollo), walletStore = inject(WalletStore)) => ({
-      async loadDailyTasks(): Promise<void> {
-        patchState(store, { isLoading: true, error: null });
-        try {
-          const result = await firstValueFrom(
-            apollo.query({ query: GET_DAILY_TASKS, fetchPolicy: 'network-only' })
-          );
-          if (!result.data) return;
-          patchState(store, { dailyTasks: result.data.dailyTasks, isLoading: false });
-        } catch {
-          patchState(store, { isLoading: false, error: 'Failed to load daily tasks' });
-        }
-      },
+  withMethods((store, apollo = inject(Apollo)) => ({
+    async loadDailyTasks(): Promise<void> {
+      patchState(store, { isLoading: true, error: null });
+      try {
+        const result = await firstValueFrom(
+          apollo.query({ query: GET_DAILY_TASKS, fetchPolicy: 'network-only' }),
+        );
+        if (!result.data) return;
+        patchState(store, {
+          dailyTasks: result.data.dailyTasks,
+          isLoading: false,
+        });
+      } catch {
+        patchState(store, {
+          isLoading: false,
+          error: 'Failed to load daily tasks',
+        });
+      }
+    },
 
-      async completeTask(id: string): Promise<void> {
-        const today = new Date().toISOString().slice(0, 10);
+    /** Called once the server has paid out a finished timed daily task. */
+    markCompleted(id: string, completedDate: string): void {
+      patchState(store, (s) => ({
+        dailyTasks: s.dailyTasks.map((t) =>
+          t.id === id ? { ...t, lastCompletedDate: completedDate } : t,
+        ),
+      }));
+    },
+
+    async deleteTask(id: string): Promise<void> {
+      const snapshot = store.dailyTasks();
+      patchState(store, (s) => ({
+        dailyTasks: s.dailyTasks.filter((t) => t.id !== id),
+      }));
+      try {
+        await firstValueFrom(
+          apollo.mutate({ mutation: DELETE_DAILY_TASK, variables: { id } }),
+        );
+      } catch {
+        patchState(store, {
+          dailyTasks: snapshot,
+          error: 'Failed to delete task',
+        });
+      }
+    },
+
+    async createTask(input: CreateDailyTaskInput): Promise<void> {
+      try {
+        const result = await firstValueFrom(
+          apollo.mutate({ mutation: CREATE_DAILY_TASK, variables: { input } }),
+        );
+        if (!result.data) return;
         patchState(store, (s) => ({
-          dailyTasks: s.dailyTasks.map((t) =>
-            t.id === id ? { ...t, lastCompletedDate: today } : t
-          ),
+          dailyTasks: [...s.dailyTasks, result.data!.createDailyTask],
         }));
-        try {
-          const result = await firstValueFrom(
-            apollo.mutate({ mutation: COMPLETE_DAILY_TASK, variables: { id } })
-          );
-          if (!result.data) return;
-          walletStore.addCoins(result.data.completeDailyTask.coinReward);
-        } catch {
-          patchState(store, (s) => ({
-            dailyTasks: s.dailyTasks.map((t) =>
-              t.id === id ? { ...t, lastCompletedDate: null } : t
-            ),
-            error: 'Failed to complete task',
-          }));
-        }
-      },
-
-      async deleteTask(id: string): Promise<void> {
-        const snapshot = store.dailyTasks();
-        patchState(store, (s) => ({
-          dailyTasks: s.dailyTasks.filter((t) => t.id !== id),
-        }));
-        try {
-          await firstValueFrom(
-            apollo.mutate({ mutation: DELETE_DAILY_TASK, variables: { id } })
-          );
-        } catch {
-          patchState(store, { dailyTasks: snapshot, error: 'Failed to delete task' });
-        }
-      },
-
-      async createTask(input: CreateDailyTaskInput): Promise<void> {
-        try {
-          const result = await firstValueFrom(
-            apollo.mutate({ mutation: CREATE_DAILY_TASK, variables: { input } })
-          );
-          if (!result.data) return;
-          patchState(store, (s) => ({
-            dailyTasks: [...s.dailyTasks, result.data!.createDailyTask],
-          }));
-        } catch {
-          patchState(store, { error: 'Failed to create daily task' });
-        }
-      },
-    })
-  )
+      } catch {
+        patchState(store, { error: 'Failed to create daily task' });
+      }
+    },
+  })),
 );

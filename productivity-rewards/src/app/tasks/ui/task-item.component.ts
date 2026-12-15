@@ -11,8 +11,12 @@ import { Task } from '../models/task.model';
       <article
         class="group flex items-start gap-4 rounded-xl border bg-white p-4 shadow-sm transition-opacity"
         [class.opacity-60]="task().isCompleted"
+        [class.ring-2]="isActive()"
+        [class.ring-indigo-400]="isActive()"
         [attr.aria-labelledby]="'task-title-' + task().id"
-        [attr.aria-describedby]="task().description ? 'task-desc-' + task().id : null"
+        [attr.aria-describedby]="
+          task().description ? 'task-desc-' + task().id : null
+        "
       >
         <!-- Status indicator -->
         <div
@@ -86,37 +90,59 @@ import { Task } from '../models/task.model';
           </div>
         </div>
 
-        <!-- Complete action -->
+        <!-- Start action: tasks are earned by running their timer -->
         @if (!task().isCompleted) {
-          <button
-            type="button"
-            class="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white
-                   shadow-sm transition hover:bg-indigo-700
-                   focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-            [attr.aria-label]="t('complete_aria_label', { title: task().title, coins: task().coinReward })"
-            (click)="complete.emit(task().id)"
-          >
-            {{ t('complete_button') }}
-          </button>
+          @if (isActive()) {
+            <span
+              class="shrink-0 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700
+                     ring-1 ring-indigo-200"
+              role="status"
+            >
+              {{ t('in_progress') }}
+            </span>
+          } @else {
+            <button
+              type="button"
+              class="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white
+                     shadow-sm transition hover:bg-indigo-700
+                     focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+                     disabled:cursor-not-allowed disabled:opacity-50"
+              [disabled]="startDisabled()"
+              [attr.aria-label]="
+                t('start_aria_label', {
+                  title: task().title,
+                  minutes: task().coinReward,
+                  coins: task().coinReward,
+                })
+              "
+              (click)="startTask.emit(task().id)"
+            >
+              {{ t('start_button') }}
+            </button>
+          }
         }
 
         <!-- Delete action (completed tasks only) -->
-          <button
-            type="button"
-            class="shrink-0 rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-600
+        <button
+          type="button"
+          class="shrink-0 rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-600
                    shadow-sm transition hover:bg-red-200
                    focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2"
-            [attr.aria-label]="'Delete task: ' + task().title"
-            (click)="delete.emit(task().id)"
-          >
-            Delete
-          </button>
+          [attr.aria-label]="'Delete task: ' + task().title"
+          (click)="delete.emit(task().id)"
+        >
+          Delete
+        </button>
       </article>
     </ng-container>
   `,
 })
 export class TaskItemComponent {
   readonly task = input.required<Task>();
-  readonly complete = output<string>();
+  /** This task's timer is the one running. */
+  readonly isActive = input(false);
+  /** Another task is running (only one at a time). */
+  readonly startDisabled = input(false);
+  readonly startTask = output<string>();
   readonly delete = output<string>();
 }

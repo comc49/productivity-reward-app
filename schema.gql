@@ -72,12 +72,15 @@ enum JobStatus {
 }
 
 type Mutation {
-  completeDailyTask(id: ID!): DailyTask!
+  """
+  Stop the running task. No coins are earned.
+  """
+  cancelTask: TaskSession!
 
   """
-  Mark a task as completed and earn its coin reward
+  Complete the running task and earn its coins. Rejected until the task's time is up.
   """
-  completeTask(id: ID!): Task!
+  claimTask: TaskSessionClaim!
 
   """
   Consume seconds of news reading time. Returns remaining balance.
@@ -139,6 +142,11 @@ type Mutation {
   reorderTasks(orderedIds: [ID!]!): [Task!]!
 
   """
+  Start working on a task. Only one task can run at a time; it takes 1 minute per coin.
+  """
+  startTask(kind: TaskKind!, taskId: ID!): TaskSession!
+
+  """
   Edit an existing job posting
   """
   updateJobPosting(input: UpdateJobPostingInput!): JobPosting!
@@ -163,6 +171,11 @@ type NewsTimePurchase {
 }
 
 type Query {
+  """
+  The task currently running for the authenticated user, if any
+  """
+  activeTaskSession: TaskSession
+
   """
   Get the coin balance for the authenticated user
   """
@@ -248,6 +261,50 @@ type Task {
   isCompleted: Boolean!
   order: Int!
   title: String!
+}
+
+"""
+Which list a timed task comes from
+"""
+enum TaskKind {
+  DAILY_TASK
+  TASK
+}
+
+"""
+The task the user is currently working on. 1 coin = 1 minute of work.
+"""
+type TaskSession {
+  """
+  Coins paid out when the timer is done
+  """
+  coins: Int!
+
+  """
+  When the timer is done and the coins can be claimed
+  """
+  endsAt: DateTime!
+  id: ID!
+  kind: TaskKind!
+  startedAt: DateTime!
+
+  """
+  ID of the Task or DailyTask being worked on
+  """
+  taskId: ID!
+  title: String!
+}
+
+type TaskSessionClaim {
+  coinBalance: Int!
+  coinsAwarded: Int!
+
+  """
+  For daily tasks: the date (YYYY-MM-DD, UTC) it was completed
+  """
+  completedDate: String
+  kind: TaskKind!
+  taskId: ID!
 }
 
 input UpdateJobPostingInput {

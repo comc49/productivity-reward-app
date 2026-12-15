@@ -1,17 +1,25 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { TaskSessionsService } from '../task-sessions/task-sessions.service';
 import { WatchTimePurchase } from './watch-time-purchase.model';
 
 const COINS_PER_10_MIN = 10;
 
 @Injectable()
 export class WatchTimeService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly taskSessions: TaskSessionsService,
+  ) {}
 
-  async purchaseWatchTime(minutes: number, userId: string): Promise<WatchTimePurchase> {
+  async purchaseWatchTime(
+    minutes: number,
+    userId: string,
+  ): Promise<WatchTimePurchase> {
     if (minutes <= 0) {
       throw new BadRequestException('Minutes must be greater than 0');
     }
+    await this.taskSessions.assertNoTaskRunning(userId);
 
     const coinsRequired = Math.ceil((minutes / 10) * COINS_PER_10_MIN);
     const secondsToAdd = minutes * 60;
@@ -46,7 +54,9 @@ export class WatchTimeService {
   }
 
   async consumeWatchTime(seconds: number, userId: string): Promise<number> {
-    if (seconds <= 0) throw new BadRequestException('Seconds must be greater than 0');
+    if (seconds <= 0)
+      throw new BadRequestException('Seconds must be greater than 0');
+    await this.taskSessions.assertNoTaskRunning(userId);
 
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
