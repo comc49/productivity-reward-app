@@ -31,7 +31,10 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
     <ng-container *transloco="let t">
       <div class="min-h-screen bg-gray-50">
         <!-- ── Site Header ───────────────────────────────────────────── -->
-        <header class="sticky top-0 z-10 border-b border-indigo-800 bg-indigo-700 shadow-md" role="banner">
+        <header
+          class="sticky top-0 z-10 border-b border-indigo-800 bg-indigo-700 shadow-md"
+          role="banner"
+        >
           <div class="mx-auto max-w-2xl px-4 py-3">
             <!-- Row 1: title + coins + watch + user -->
             <div class="flex items-center justify-between">
@@ -47,13 +50,22 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                   role="status"
                   aria-live="polite"
                   aria-atomic="true"
-                  [attr.aria-label]="t('wallet.balance') + ': ' + walletStore.balance() + ' coins'"
+                  [attr.aria-label]="
+                    t('wallet.balance') +
+                    ': ' +
+                    walletStore.balance() +
+                    ' coins'
+                  "
                 >
-                  <span aria-hidden="true" class="text-lg leading-none">🪙</span>
+                  <span aria-hidden="true" class="text-lg leading-none"
+                    >🪙</span
+                  >
                   <span class="text-sm font-bold text-white">
                     {{ walletStore.balance() }}
                   </span>
-                  <span class="sr-only">{{ t('wallet.coins', { count: walletStore.balance() }) }}</span>
+                  <span class="sr-only">{{
+                    t('wallet.coins', { count: walletStore.balance() })
+                  }}</span>
                 </div>
 
                 <!-- Watch time balance -->
@@ -63,8 +75,12 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                          ring-1 ring-indigo-400 transition hover:bg-indigo-500"
                   aria-label="Watch time balance"
                 >
-                  <span aria-hidden="true" class="text-sm leading-none">⏱️</span>
-                  <span class="text-sm font-bold text-white">{{ formattedWatchBalance() }}</span>
+                  <span aria-hidden="true" class="text-sm leading-none"
+                    >⏱️</span
+                  >
+                  <span class="text-sm font-bold text-white">{{
+                    formattedWatchBalance()
+                  }}</span>
                 </a>
 
                 <!-- User avatar + sign out -->
@@ -79,39 +95,45 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                     }
                     <button
                       (click)="signOut()"
-                    class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
+                      class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
                            text-indigo-200 transition hover:bg-indigo-900"
-                  >
-                    Sign out
-                  </button>
-                </div>
-              }
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                }
+              </div>
             </div>
-          </div>
 
-          <!-- Row 2: nav links -->
-          <div class="mt-2 flex items-center gap-2">
-            <a
-              routerLink="/rewards"
-              class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
+            <!-- Row 2: nav links -->
+            <div class="mt-2 flex items-center gap-2">
+              <a
+                routerLink="/rewards"
+                class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
                      text-indigo-200 transition hover:bg-indigo-900 hover:text-white"
-            >
-              🏆 Rewards
-            </a>
-            <a
-              routerLink="/news"
-              class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
+              >
+                🏆 Rewards
+              </a>
+              <a
+                routerLink="/news"
+                class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
                      text-indigo-200 transition hover:bg-indigo-900 hover:text-white"
-            >
-              📰 News
-            </a>
-          </div>
+              >
+                📰 News
+              </a>
+              <a
+                routerLink="/jobs"
+                class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
+                     text-indigo-200 transition hover:bg-indigo-900 hover:text-white"
+              >
+                💼 Jobs
+              </a>
+            </div>
           </div>
         </header>
 
         <!-- ── Main Content ──────────────────────────────────────────── -->
         <main class="mx-auto max-w-2xl space-y-8 px-4 py-8" id="main-content">
-
           <!-- Add Task Section -->
           <section aria-labelledby="add-task-heading">
             <h2
@@ -145,9 +167,25 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                        bg-white py-8 text-gray-400"
                 role="status"
               >
-                <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                <svg
+                  class="h-5 w-5 animate-spin"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  />
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
                 </svg>
                 <span class="text-sm">Loading…</span>
               </div>
@@ -161,7 +199,10 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
               </div>
             } @else {
               <ul role="list" class="space-y-3">
-                @for (task of dailyTasksStore.dailyTasksWithStatus(); track task.id) {
+                @for (
+                  task of dailyTasksStore.dailyTasksWithStatus();
+                  track task.id
+                ) {
                   <li>
                     <app-daily-task-item
                       [task]="task"
@@ -184,7 +225,11 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                 {{ t('tasks.list.heading') }}
               </h2>
               <span class="text-sm text-gray-400" aria-live="polite">
-                ({{ t('tasks.list.pending_count', { count: tasksStore.pendingTasks().length }) }})
+                ({{
+                  t('tasks.list.pending_count', {
+                    count: tasksStore.pendingTasks().length,
+                  })
+                }})
               </span>
             </div>
 
@@ -203,9 +248,19 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
                   xmlns="http://www.w3.org/2000/svg"
                   aria-hidden="true"
                 >
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                  <path class="opacity-75" fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  />
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
                 </svg>
                 <span class="text-sm">{{ t('tasks.list.loading') }}</span>
               </div>

@@ -9,4 +9,7 @@ export const environment = {
     appId: 'YOUR_APP_ID',
   },
   youtubeApiKey: 'YOUR_YOUTUBE_API_KEY',
+  // Chrome extension ID the job-tracker token bridge pushes Firebase ID tokens to.
+  // Leave empty to disable the bridge entirely (the default for local dev).
+  extensionId: '',
 };

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Save Job</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <!-- Shown when we have no usable token. -->
+      <section id="auth-prompt" class="panel" hidden>
+        <h1 class="heading">Not connected</h1>
+        <p class="muted">
+          Open the tracker and sign in — it will connect this extension
+          automatically.
+        </p>
+        <button id="open-web-app" class="btn btn-primary" type="button">
+          Open the web app
+        </button>
+      </section>
+
+      <!-- Shown once a valid token is cached. -->
+      <section id="form-panel" class="panel" hidden>
+        <h1 class="heading">Save job</h1>
+
+        <form id="job-form" novalidate>
+          <label class="field">
+            <span class="label">Title</span>
+            <input id="title" name="title" type="text" required autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="label">Company</span>
+            <input id="company" name="company" type="text" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="label">Location</span>
+            <input id="location" name="location" type="text" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="label">Coin reward</span>
+            <input
+              id="coinReward"
+              name="coinReward"
+              type="number"
+              min="0"
+              max="10000"
+              step="1"
+              value="50"
+            />
+          </label>
+
+          <p id="source-note" class="muted source-note"></p>
+
+          <!-- Save failures land here: kept inline and next to the button so the
+               message can't be missed, and never auto-dismissed. -->
+          <p id="form-toast" class="toast toast-error" role="alert" hidden></p>
+
+          <button id="save" class="btn btn-primary" type="submit">Save</button>
+        </form>
+
+        <button id="open-tracker-link" class="linkbtn" type="button">
+          Open tracker
+        </button>
+      </section>
+
+      <!-- Shown after a save resolves: either newly saved, or already there. -->
+      <section id="saved-panel" class="panel" hidden>
+        <p id="saved-toast" class="toast" role="status"></p>
+        <p id="saved-detail" class="muted"></p>
+        <button id="open-tracker" class="btn btn-primary" type="button">
+          Open tracker
+        </button>
+        <button id="done" class="btn btn-secondary" type="button">Done</button>
+      </section>
+
+      <section id="loading" class="panel">
+        <p class="muted">Reading this page…</p>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

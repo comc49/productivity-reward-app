@@ -1,0 +1,16 @@
+# Intentionally empty.
+#
+# This makes extension/ its own pnpm workspace root, which stops pnpm from
+# walking up to the repo root pnpm-workspace.yaml. Without this, running
+# `pnpm install` from this directory silently installs the ROOT workspace and
+# leaves extension/node_modules empty.
+#
+# The extension is deliberately standalone: own package.json, own lockfile,
+# built and released on its own, not part of the Vercel build, and excluded
+# from the Nx graph via /.nxignore.
+packages: []
+
+# esbuild needs its postinstall to fetch/link its platform binary; approving it
+# here keeps `pnpm install` warning-free and reproducible on a fresh clone.
+onlyBuiltDependencies:
+  - esbuild

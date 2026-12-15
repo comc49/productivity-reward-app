@@ -1,0 +1,10 @@
+node_modules
+.output
+.wxt
+stats.html
+*.zip
+
+# Extension signing key — NEVER commit this.
+# Losing it changes the extension ID; leaking it lets anyone publish as us.
+key.pem
+*.pem
