@@ -1,6 +1,6 @@
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { User } from '@prisma/client';
+import type { User } from '@prisma/client';
 import { SubscriptionItem } from './subscription.model';
 import { SubscriptionsService } from './subscriptions.service';
 import { CreateSubscriptionInput } from './dto/create-subscription.input';
