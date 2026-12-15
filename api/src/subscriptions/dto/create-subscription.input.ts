@@ -5,13 +5,13 @@ import { SubscriptionCategoryEnum } from '../subscription.model';
 @InputType()
 export class CreateSubscriptionInput {
   @Field()
-  name: string;
+  name!: string;
 
   @Field()
-  company: string;
+  company!: string;
 
   @Field(() => SubscriptionCategoryEnum)
-  category: SubscriptionCategory;
+  category!: SubscriptionCategory;
 
   @Field(() => Float, { nullable: true })
   costPerMonth?: number;
@@ -20,5 +20,5 @@ export class CreateSubscriptionInput {
   costPerYear?: number;
 
   @Field()
-  renewsAt: Date;
+  renewsAt!: Date;
 }
