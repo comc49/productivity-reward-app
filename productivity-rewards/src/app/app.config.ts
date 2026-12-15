@@ -2,6 +2,7 @@ import {
   ApplicationConfig,
   inject,
   isDevMode,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withNavigationErrorHandler } from '@angular/router';
@@ -15,6 +16,7 @@ import { provideAuth, getAuth } from '@angular/fire/auth';
 import { appRoutes } from './app.routes';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { authInterceptor } from './auth/auth.interceptor';
+import { ExtensionBridgeService } from './auth/extension-bridge.service';
 import { environment } from '../environments/environment';
 
 const apiUrl = (environment as unknown as { apiUrl?: string }).apiUrl;
@@ -25,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(
       appRoutes,
-      withNavigationErrorHandler(e => {
+      withNavigationErrorHandler((e) => {
         if (e.error?.message?.includes('Failed to fetch')) {
           window.location.assign(e.url);
         }
@@ -33,6 +35,9 @@ export const appConfig: ApplicationConfig = {
     ),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
+    // Starts pushing Firebase ID tokens to the Chrome extension. No-ops when the
+    // extension isn't configured or `chrome` is absent, so it's safe to always run.
+    provideAppInitializer(() => inject(ExtensionBridgeService).init()),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideApollo(() => {
       const httpLink = inject(HttpLink);

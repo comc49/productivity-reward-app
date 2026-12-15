@@ -12,7 +12,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./tasks/feature/task-list-page.component').then(
-        (m) => m.TaskListPageComponent
+        (m) => m.TaskListPageComponent,
       ),
   },
   {
@@ -20,7 +20,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./rewards/feature/rewards-page.component').then(
-        (m) => m.RewardsPageComponent
+        (m) => m.RewardsPageComponent,
       ),
   },
   {
@@ -28,7 +28,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./rewards/feature/video-search-page.component').then(
-        (m) => m.VideoSearchPageComponent
+        (m) => m.VideoSearchPageComponent,
       ),
   },
   {
@@ -36,7 +36,15 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./rewards/feature/video-player-page.component').then(
-        (m) => m.VideoPlayerPageComponent
+        (m) => m.VideoPlayerPageComponent,
+      ),
+  },
+  {
+    path: 'jobs',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./jobs/feature/job-list-page.component').then(
+        (m) => m.JobListPageComponent,
       ),
   },
   {
@@ -44,7 +52,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./news/feature/news-shop-page.component').then(
-        (m) => m.NewsShopPageComponent
+        (m) => m.NewsShopPageComponent,
       ),
   },
   {
@@ -52,7 +60,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./news/feature/news-sites-page.component').then(
-        (m) => m.NewsSitesPageComponent
+        (m) => m.NewsSitesPageComponent,
       ),
   },
   {
@@ -60,7 +68,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./news/feature/news-timer-page.component').then(
-        (m) => m.NewsTimerPageComponent
+        (m) => m.NewsTimerPageComponent,
       ),
   },
 ];

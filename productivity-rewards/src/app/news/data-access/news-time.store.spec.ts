@@ -8,13 +8,11 @@ import { TaskSessionStore } from '../../tasks/data-access/task-session.store';
 
 const makeMockApollo = () => ({
   query: vi.fn().mockReturnValue(of({ data: { newsBalance: 600 } })),
-  mutate: vi
-    .fn()
-    .mockReturnValue(
-      of({
-        data: { purchaseNewsTime: { newsBalance: 2400, coinBalance: 80 } },
-      }),
-    ),
+  mutate: vi.fn().mockReturnValue(
+    of({
+      data: { purchaseNewsTime: { newsBalance: 2400, coinBalance: 80 } },
+    }),
+  ),
 });
 
 describe('NewsTimeStore', () => {

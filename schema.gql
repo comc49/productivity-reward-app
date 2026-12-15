@@ -7,6 +7,15 @@ input CreateDailyTaskInput {
   title: String!
 }
 
+input CreateJobPostingInput {
+  coinReward: Int
+  company: String
+  description: String
+  location: String
+  title: String!
+  url: String!
+}
+
 input CreateRewardInput {
   coinCost: Int!
   description: String
@@ -40,8 +49,32 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type JobPosting {
+  appliedAt: DateTime
+  coinReward: Int!
+  coinsAwarded: Boolean!
+  company: String
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  location: String
+  status: JobStatus!
+  title: String!
+  url: String!
+}
+
+enum JobStatus {
+  APPLIED
+  INTERVIEWING
+  OFFER
+  REJECTED
+  SAVED
+}
+
 type Mutation {
-  """Stop the running task. No coins are earned."""
+  """
+  Stop the running task. No coins are earned.
+  """
   cancelTask: TaskSession!
 
   """
@@ -49,7 +82,9 @@ type Mutation {
   """
   claimTask: TaskSessionClaim!
 
-  """Consume seconds of news reading time. Returns remaining balance."""
+  """
+  Consume seconds of news reading time. Returns remaining balance.
+  """
   consumeNewsTime(seconds: Int!): Int!
 
   """
@@ -58,70 +93,134 @@ type Mutation {
   consumeWatchTime(seconds: Int!): Int!
   createDailyTask(input: CreateDailyTaskInput!): DailyTask!
 
-  """Create a new reward"""
+  """
+  Save a new job posting
+  """
+  createJobPosting(input: CreateJobPostingInput!): JobPosting!
+
+  """
+  Create a new reward
+  """
   createReward(input: CreateRewardInput!): Reward!
   createSubscription(input: CreateSubscriptionInput!): Subscription!
 
-  """Create a new task"""
+  """
+  Create a new task
+  """
   createTask(input: CreateTaskInput!): Task!
   deleteDailyTask(id: ID!): DailyTask!
+
+  """
+  Delete a job posting
+  """
+  deleteJobPosting(id: ID!): JobPosting!
   deleteSubscription(id: ID!): Subscription!
 
-  """Delete a task"""
+  """
+  Delete a task
+  """
   deleteTask(id: ID!): Task!
 
-  """Purchase news reading time with coins. Rate: 10 coins = 30 minutes."""
+  """
+  Purchase news reading time with coins. Rate: 10 coins = 30 minutes.
+  """
   purchaseNewsTime(minutes: Int!): NewsTimePurchase!
 
-  """Purchase watch time with coins. Rate: 10 coins = 30 minutes."""
+  """
+  Purchase watch time with coins. Rate: 10 coins = 30 minutes.
+  """
   purchaseWatchTime(minutes: Int!): WatchTimePurchase!
 
-  """Spend coins to redeem a reward"""
+  """
+  Spend coins to redeem a reward
+  """
   redeemReward(id: ID!): Reward!
 
-  """Reorder tasks. Accepts ids in the new desired order."""
+  """
+  Reorder tasks. Accepts ids in the new desired order.
+  """
   reorderTasks(orderedIds: [ID!]!): [Task!]!
 
   """
   Start working on a task. Only one task can run at a time; it takes 1 minute per coin.
   """
   startTask(kind: TaskKind!, taskId: ID!): TaskSession!
+
+  """
+  Edit an existing job posting
+  """
+  updateJobPosting(input: UpdateJobPostingInput!): JobPosting!
+
+  """
+  Move a job posting to a new status. Reaching APPLIED for the first time awards its coin reward.
+  """
+  updateJobStatus(id: ID!, status: JobStatus!): JobPosting!
   updateSubscription(input: UpdateSubscriptionInput!): Subscription!
 }
 
 type NewsTimePurchase {
-  """Updated coin balance after deduction"""
+  """
+  Updated coin balance after deduction
+  """
   coinBalance: Int!
 
-  """Updated news balance in seconds"""
+  """
+  Updated news balance in seconds
+  """
   newsBalance: Int!
 }
 
 type Query {
-  """The task currently running for the authenticated user, if any"""
+  """
+  The task currently running for the authenticated user, if any
+  """
   activeTaskSession: TaskSession
 
-  """Get the coin balance for the authenticated user"""
+  """
+  Get the coin balance for the authenticated user
+  """
   coinBalance: Int!
   dailyTasks: [DailyTask!]!
 
-  """Get the news reading balance in seconds for the authenticated user"""
+  """
+  Get a single job posting by ID
+  """
+  jobPosting(id: ID!): JobPosting!
+
+  """
+  List all job postings for the authenticated user
+  """
+  jobPostings: [JobPosting!]!
+
+  """
+  Get the news reading balance in seconds for the authenticated user
+  """
   newsBalance: Int!
 
-  """Get a single reward by ID"""
+  """
+  Get a single reward by ID
+  """
   reward(id: ID!): Reward!
 
-  """List all rewards"""
+  """
+  List all rewards
+  """
   rewards: [Reward!]!
   subscriptions: [Subscription!]!
 
-  """Get a single task by ID"""
+  """
+  Get a single task by ID
+  """
   task(id: ID!): Task!
 
-  """List all tasks for the authenticated user"""
+  """
+  List all tasks for the authenticated user
+  """
   tasks: [Task!]!
 
-  """Get the watch time balance in seconds for the authenticated user"""
+  """
+  Get the watch time balance in seconds for the authenticated user
+  """
   watchBalance: Int!
 }
 
@@ -164,24 +263,34 @@ type Task {
   title: String!
 }
 
-"""Which list a timed task comes from"""
+"""
+Which list a timed task comes from
+"""
 enum TaskKind {
   DAILY_TASK
   TASK
 }
 
-"""The task the user is currently working on. 1 coin = 1 minute of work."""
+"""
+The task the user is currently working on. 1 coin = 1 minute of work.
+"""
 type TaskSession {
-  """Coins paid out when the timer is done"""
+  """
+  Coins paid out when the timer is done
+  """
   coins: Int!
 
-  """When the timer is done and the coins can be claimed"""
+  """
+  When the timer is done and the coins can be claimed
+  """
   endsAt: DateTime!
   id: ID!
   kind: TaskKind!
   startedAt: DateTime!
 
-  """ID of the Task or DailyTask being worked on"""
+  """
+  ID of the Task or DailyTask being worked on
+  """
   taskId: ID!
   title: String!
 }
@@ -190,10 +299,22 @@ type TaskSessionClaim {
   coinBalance: Int!
   coinsAwarded: Int!
 
-  """For daily tasks: the date (YYYY-MM-DD, UTC) it was completed"""
+  """
+  For daily tasks: the date (YYYY-MM-DD, UTC) it was completed
+  """
   completedDate: String
   kind: TaskKind!
   taskId: ID!
+}
+
+input UpdateJobPostingInput {
+  coinReward: Int
+  company: String
+  description: String
+  id: ID!
+  location: String
+  title: String
+  url: String
 }
 
 input UpdateSubscriptionInput {
@@ -214,9 +335,13 @@ enum UsageRating {
 }
 
 type WatchTimePurchase {
-  """Updated coin balance after deduction"""
+  """
+  Updated coin balance after deduction
+  """
   coinBalance: Int!
 
-  """Updated watch balance in seconds"""
+  """
+  Updated watch balance in seconds
+  """
   watchBalance: Int!
 }

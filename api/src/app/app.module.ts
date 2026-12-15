@@ -12,6 +12,7 @@ import { NewsTimeModule } from '../news-time/news-time.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { DailyTasksModule } from '../daily-tasks/daily-tasks.module';
 import { TaskSessionsModule } from '../task-sessions/task-sessions.module';
+import { JobPostingsModule } from '../job-postings/job-postings.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { TaskSessionsModule } from '../task-sessions/task-sessions.module';
     SubscriptionsModule,
     DailyTasksModule,
     TaskSessionsModule,
+    JobPostingsModule,
   ],
 })
 export class AppModule {}

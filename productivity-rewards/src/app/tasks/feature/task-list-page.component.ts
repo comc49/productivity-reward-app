@@ -125,6 +125,13 @@ import { WatchTimeStore } from '../../rewards/data-access/watch-time.store';
               >
                 📰 News
               </a>
+              <a
+                routerLink="/jobs"
+                class="rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-medium
+                     text-indigo-200 transition hover:bg-indigo-900 hover:text-white"
+              >
+                💼 Jobs
+              </a>
             </div>
           </div>
         </header>

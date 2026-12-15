@@ -14,6 +14,7 @@ const clientEnv = `export const environment = {
   production: true,
   apiUrl: '${process.env.API_URL || ''}',${firebaseConfig}
   youtubeApiKey: '${process.env.YOUTUBE_API_KEY || ''}',
+  extensionId: '${process.env.EXTENSION_ID || ''}',
 };
 `;
 
@@ -24,7 +25,16 @@ const budgetEnv = `export const environment = {
 `;
 
 fs.writeFileSync('budget-dashboard/src/environments/environment.ts', budgetEnv);
-fs.writeFileSync('budget-dashboard/src/environments/environment.prod.ts', budgetEnv);
-fs.writeFileSync('productivity-rewards/src/environments/environment.ts', clientEnv);
-fs.writeFileSync('productivity-rewards/src/environments/environment.prod.ts', clientEnv);
+fs.writeFileSync(
+  'budget-dashboard/src/environments/environment.prod.ts',
+  budgetEnv,
+);
+fs.writeFileSync(
+  'productivity-rewards/src/environments/environment.ts',
+  clientEnv,
+);
+fs.writeFileSync(
+  'productivity-rewards/src/environments/environment.prod.ts',
+  clientEnv,
+);
 console.log('Generated environment files for client and budget-dashboard');
